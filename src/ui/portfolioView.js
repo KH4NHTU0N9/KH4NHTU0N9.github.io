@@ -358,4 +358,280 @@ export class PortfolioView {
     }
     sb.appendChild(foot);
   }
+
+  renderHero() {
+    const root = this.roots.heroRoot;
+    if (!root) {
+      return;
+    }
+    root.textContent = '';
+
+    const { profile } = this.data;
+    const grid = createEl('div', 'hero-workbench-grid');
+
+    // LEFT COLUMN
+    const left = createEl('div', 'hero-left');
+
+    const badges = createEl('div', 'hero-badges');
+    badges.append(
+      createEl('span', 'pill-dark', `● ${profile.handle} · ${profile.studentId}`),
+      createEl('span', 'pill-gold', `GPA ${profile.gpa} · 2× HONORABLE`),
+    );
+    left.appendChild(badges);
+
+    const h1 = createEl('h1', 'hero-mega-title');
+    h1.append(
+      document.createTextNode('DETECT. INVESTIGATE.'),
+      document.createElement('br'),
+      document.createTextNode('RIGHT IN YOUR '),
+      createEl('span', 'hl-gold', 'BROWSER.'),
+    );
+    left.appendChild(h1);
+
+    left.appendChild(
+      createEl(
+        'p',
+        'hero-sub',
+        `${profile.fullName} — SOC Analyst Intern Portfolio. PCAP telemetry, digital forensics write-ups, and live client-side triage tools. Nothing leaves this device.`,
+      ),
+    );
+
+    const btnRow = createEl('div', 'hero-btn-row');
+    const cvBtn = createEl('button', 'nb-btn nb-btn--gold', 'View 1-Page A4 CV');
+    cvBtn.type = 'button';
+    cvBtn.addEventListener('click', () => this.openCvModal(cvBtn));
+
+    const casesLink = createEl('a', 'nb-btn', 'Inspect Case Studies →');
+    casesLink.href = '#case-studies';
+
+    const emailLink = createSafeLink(`mailto:${profile.email}`, 'nb-btn', 'Contact Me', { allowMailto: true });
+    btnRow.append(cvBtn, casesLink, emailLink);
+    left.appendChild(btnRow);
+
+    // YELLOW STRIPED INTERACTIVE DROPZONE
+    const dropCard = createEl('div', 'dropzone-card');
+    const dzTop = createEl('div', 'dropzone-top');
+    dzTop.append(createEl('span', 'dropzone-plus', '+'), createEl('span', 'dropzone-tag', 'UNIVERSAL SOC TRIAGE'));
+
+    dropCard.append(
+      dzTop,
+      createEl('h2', 'dropzone-title', 'DROP OR PASTE IOC / LOG / FILE'),
+      createEl('p', 'dropzone-desc', 'Computes SHA-256, magic bytes, Shannon entropy & extracts defanged IOCs locally.'),
+    );
+
+    const formats = createEl('div', 'format-chips');
+    for (const fmt of ['LOG', 'PCAP', 'HEX', 'BASE64', 'JSON', 'HASH', 'EVTX', 'PNG']) {
+      formats.appendChild(createEl('span', 'format-chip', fmt));
+    }
+    dropCard.appendChild(formats);
+
+    const fileInput = document.createElement('input');
+    fileInput.type = 'file';
+    fileInput.hidden = true;
+    fileInput.addEventListener('change', () => {
+      const f = fileInput.files?.[0];
+      if (f) {
+        this.triageLocalFile(f);
+      }
+      fileInput.value = '';
+    });
+
+    const dzActions = createEl('div', 'dropzone-actions');
+    const chooseBtn = createEl('button', 'nb-btn nb-btn--dark nb-btn--sm', 'Choose file');
+    chooseBtn.type = 'button';
+    chooseBtn.addEventListener('click', () => fileInput.click());
+
+    const pasteToggleBtn = createEl('button', 'nb-btn nb-btn--light nb-btn--sm', 'Paste Text / IOC');
+    pasteToggleBtn.type = 'button';
+    pasteToggleBtn.addEventListener('click', () => this.togglePasteBox(true));
+
+    const sampleBtn = createEl('button', 'nb-btn nb-btn--light nb-btn--sm', 'Load IAO202 Sample');
+    sampleBtn.type = 'button';
+    sampleBtn.addEventListener('click', () => {
+      this.togglePasteBox(true, this.data.socTools[0].sampleInput);
+      this.triageRawText(this.data.socTools[0].sampleInput, 'IAO202 Sample Log');
+    });
+
+    dzActions.append(
+      chooseBtn,
+      pasteToggleBtn,
+      sampleBtn,
+      createEl('span', 'dropzone-local-note', '○ NOTHING LEAVES THIS DEVICE'),
+    );
+    dropCard.append(fileInput, dzActions);
+
+    this.pasteBoxEl = createEl('div', 'dropzone-paste-area');
+    this.pasteBoxEl.hidden = true;
+    this.pasteTextareaEl = document.createElement('textarea');
+    this.pasteTextareaEl.className = 'dropzone-textarea';
+    this.pasteTextareaEl.placeholder = 'Paste raw log, URLs, IPs, domains, or SHA-256 hashes...';
+    const pasteBar = createEl('div', 'dropzone-actions');
+    const runTriageBtn = createEl('button', 'nb-btn nb-btn--gold nb-btn--sm', 'Analyze Locally →');
+    runTriageBtn.type = 'button';
+    runTriageBtn.addEventListener('click', () => {
+      this.triageRawText(this.pasteTextareaEl.value, 'Pasted Snippet');
+    });
+    const closePasteBtn = createEl('button', 'nb-btn nb-btn--sm', 'Hide');
+    closePasteBtn.type = 'button';
+    closePasteBtn.addEventListener('click', () => this.togglePasteBox(false));
+    pasteBar.append(runTriageBtn, closePasteBtn);
+    this.pasteBoxEl.append(this.pasteTextareaEl, pasteBar);
+    dropCard.appendChild(this.pasteBoxEl);
+
+    this.dropResultEl = createEl('div', 'dropzone-result');
+    this.dropResultEl.hidden = true;
+    dropCard.appendChild(this.dropResultEl);
+
+    // Drag & Drop handlers
+    for (const evName of ['dragenter', 'dragover']) {
+      dropCard.addEventListener(evName, (ev) => {
+        ev.preventDefault();
+        dropCard.classList.add('is-dragover');
+      });
+    }
+    for (const evName of ['dragleave', 'drop']) {
+      dropCard.addEventListener(evName, (ev) => {
+        ev.preventDefault();
+        dropCard.classList.remove('is-dragover');
+      });
+    }
+    dropCard.addEventListener('drop', (ev) => {
+      const f = ev.dataTransfer?.files?.[0];
+      if (f) {
+        this.triageLocalFile(f);
+      }
+    });
+
+    left.appendChild(dropCard);
+
+    // 3 KPI Counters
+    const kpis = createEl('div', 'kpi-strip');
+    const kpiItems = [
+      { label: 'CYLAB SOLVES', val: '88' },
+      { label: 'CTF WRITE-UPS', val: '25+' },
+      { label: 'SERVER UPLOADS', val: '0' },
+    ];
+    for (const k of kpiItems) {
+      const box = createEl('div', 'kpi-box');
+      box.append(createEl('span', 'kpi-box__label', k.label), createEl('strong', 'kpi-box__val', k.val));
+      kpis.appendChild(box);
+    }
+    left.appendChild(kpis);
+
+    // RIGHT COLUMN: Dossier Module Grid (Sponsored-slots style)
+    const right = createEl('div', 'hero-right');
+    const bar = createEl('div', 'hero-dir-bar');
+    bar.append(createEl('strong', '', 'VERIFIED DOSSIER · FPTU SE211449'), createEl('span', 'muted-note', 'Jump directly to proof'));
+    right.appendChild(bar);
+
+    const dirGrid = createEl('div', 'dir-grid');
+    const tiles = [
+      { title: 'IAO202 PCAP Lab', sub: '222 DNS / 56 Beacons', code: 'PC', tone: 'tone-amber', onClick: () => this.openCaseDetailModal(this.data.caseStudies[0], right) },
+      { title: 'Linux AI Monitor', sub: 'CentOS systemd RCA', code: 'LX', tone: 'tone-emerald', onClick: () => this.openCaseDetailModal(this.data.caseStudies[1], right) },
+      { title: 'RTL8720DN Audit', sub: '12 CWEs · 355 ASan', code: 'RF', tone: 'tone-coral', onClick: () => this.openCaseDetailModal(this.data.caseStudies[2], right) },
+      { title: 'NWC204 & NWC303', sub: '20+ Cisco Security Labs', code: 'NW', tone: 'tone-blue', onClick: () => document.getElementById('network-labs')?.scrollIntoView({ behavior: 'smooth' }) },
+      { title: 'IOT102 UAV (91%)', sub: 'IEEE Paper · 800ms', code: 'UV', tone: 'tone-indigo', onClick: () => this.openCaseDetailModal(this.data.caseStudies[4], right) },
+      { title: 'CyLab Academy', sub: '88 Solved · 9 Paths', code: '88', tone: 'tone-teal', href: profile.links.cylab },
+      { title: 'CTF Write-ups', sub: '12 Deep Walkthroughs', code: 'WU', tone: 'tone-emerald', onClick: () => document.getElementById('ctf-writeups')?.scrollIntoView({ behavior: 'smooth' }) },
+      { title: 'Coursera & Honors', sub: '4 Certs · GPA 8.57', code: 'CR', tone: 'tone-amber', onClick: () => document.getElementById('credentials')?.scrollIntoView({ behavior: 'smooth' }) },
+    ];
+
+    for (const t of tiles) {
+      const tile = t.href ? createSafeLink(t.href, 'dir-tile', '') : createEl('button', 'dir-tile');
+      if (!t.href) {
+        tile.type = 'button';
+        tile.addEventListener('click', t.onClick);
+      }
+      const icon = createEl('span', `icon-sq ${t.tone}`, t.code);
+      const body = createEl('span', 'dir-tile__body');
+      body.append(createEl('span', 'dir-tile__title', t.title), createEl('span', 'dir-tile__sub', t.sub));
+      tile.append(icon, body, createEl('span', 'dir-tile__arrow', '→'));
+      dirGrid.appendChild(tile);
+    }
+    right.appendChild(dirGrid);
+
+    const spotlight = createEl('button', 'spotlight-yellow');
+    spotlight.type = 'button';
+    const spotCopy = createEl('div');
+    spotCopy.append(
+      createEl('span', 'spotlight-yellow__eyebrow', 'AVAILABLE FOR INTERNSHIP'),
+      createEl('h3', 'spotlight-yellow__title', 'SOC ANALYST INTERN · HCMC'),
+      createEl('span', 'spotlight-yellow__sub', 'FPTU InfoSec · View 1-Page A4 CV →'),
+    );
+    spotlight.append(spotCopy, createEl('span', 'dropzone-tag', 'PDF READY'));
+    spotlight.addEventListener('click', () => this.openCvModal(spotlight));
+    right.appendChild(spotlight);
+
+    grid.append(left, right);
+    root.appendChild(grid);
+  }
+
+  togglePasteBox(open, prefill = null) {
+    if (!this.pasteBoxEl) {
+      return;
+    }
+    this.pasteBoxEl.hidden = !open;
+    if (open && this.pasteTextareaEl) {
+      if (prefill !== null) {
+        this.pasteTextareaEl.value = prefill;
+      }
+      this.pasteTextareaEl.focus();
+    }
+  }
+
+  async triageLocalFile(file) {
+    if (!this.dropResultEl) {
+      return;
+    }
+    const buf = await file.arrayBuffer();
+    const bytes = new Uint8Array(buf);
+    const [sha256, magic] = await Promise.all([
+      computeSha256Hex(buf),
+      Promise.resolve(detectMagicSignature(bytes)),
+    ]);
+
+    const lines = [
+      `FILE: ${file.name} (${file.size.toLocaleString()} bytes)`,
+      `MAGIC: ${magic.detectedType} [${magic.hexHeader || 'empty'}]`,
+      `SHA-256: ${sha256}`,
+    ];
+
+    // If small text/log file, also run IOC extraction locally
+    if (file.size <= 512 * 1024 && magic.detectedType.startsWith('Plaintext')) {
+      const text = new TextDecoder('utf-8', { fatal: false }).decode(bytes);
+      const iocs = extractAndDefangIocs(text);
+      lines.push(`IOCs FOUND: ${iocs.total} (${iocs.ips.length} IPs, ${iocs.domains.length} domains, ${iocs.urls.length} URLs)`);
+    }
+
+    this.dropResultEl.textContent = '';
+    for (const ln of lines) {
+      this.dropResultEl.appendChild(createEl('div', '', ln));
+    }
+    this.dropResultEl.hidden = false;
+    this.recordRecent(`file:${file.name}`, `${file.name} (${magic.detectedType})`, 'LOCAL TRIAGE');
+  }
+
+  triageRawText(rawText, label) {
+    if (!this.dropResultEl) {
+      return;
+    }
+    const text = String(rawText || '').trim();
+    if (!text) {
+      this.dropResultEl.textContent = 'Paste a log line, domain, or IOC snippet first.';
+      this.dropResultEl.hidden = false;
+      return;
+    }
+    const iocs = extractAndDefangIocs(text);
+    const firstToken = text.split(/\s+/)[0] || '';
+    const ent = computeShannonEntropy(firstToken);
+
+    this.dropResultEl.textContent = '';
+    this.dropResultEl.append(
+      createEl('div', '', `SOURCE: ${label} (${text.length} chars)`),
+      createEl('div', '', `DEFANGED IOCs (${iocs.total}): ${[...iocs.ips, ...iocs.domains, ...iocs.urls].slice(0, 4).join(' · ') || 'None detected'}`),
+      createEl('div', '', `FIRST TOKEN ENTROPY: ${ent.entropy} bits/char (len=${ent.length})${ent.flagged ? ' [FLAGGED: ' + ent.reasons.join(', ') + ']' : ''}`),
+    );
+    this.dropResultEl.hidden = false;
+    this.recordRecent('triage:snippet', `${label} (${iocs.total} IOCs)`, 'LOCAL TRIAGE');
+  }
 }
