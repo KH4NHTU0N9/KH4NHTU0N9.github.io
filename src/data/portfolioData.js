@@ -164,6 +164,98 @@ export const PORTFOLIO_DATA = Object.freeze({
         'Host verification: 355 C++17 assertions passing under -fsanitize=address,undefined',
       ]),
     }),
-
+    Object.freeze({
+      id: 'CASE-04',
+      category: 'linux',
+      categoryLabel: 'Network Security',
+      featuredOnCv: true,
+      cvTitle: 'Enterprise Hotel Network (NWC204) & NWC303 Security Labs',
+      cvRole: 'Network Lead',
+      title: 'Enterprise Hotel Network (NWC204) & NWC303 Security Labs',
+      subtitle: 'VLSM Multi-Site Topology, Switch Hardening, WPA2-Enterprise & AAA',
+      timeframe: 'Aug – Nov 2026',
+      role: 'Team Lead (NWC204) & Sole Lab Implementer (NWC303)',
+      repoUrl: 'https://github.com/KH4NHTU0N9/FU_NWC202-PROJECT-HOTEL-NETWORK-SYSTEM-DESIGN',
+      cvFormula: {
+        context:
+          'Engineered segmented multi-branch network infrastructure and 20+ Packet Tracer security labs using Cisco IOS, VLSM, Inter-VLAN L3, RADIUS/TACACS+ & SSH.',
+        tools: 'Cisco IOS, Packet Tracer, VLSM, Inter-VLAN L3, DHCP Snooping, RADIUS/TACACS+, SSH',
+        result:
+          'Deployed 2-site hotel topology (172.16/172.17 VLSM, WAN /30, 8 services incl. AAA-RADIUS & SSH) plus Port Security, DHCP Snooping, BPDU Guard & WPA2-Enterprise WLC.',
+      },
+      summary:
+        'Combined multi-branch enterprise network design with 20+ hands-on Cisco switching, wireless controller, and AAA security labs.',
+      highlights: Object.freeze([
+        'Allocated VLSM blocks across HQ (Guest /23, Staff /24, Server Farm /27) and Branch over 10.0.0.0/30 WAN, deploying DHCPv4/v6, DNS, HTTP/HTTPS, FTP, Email, NTP, AAA-RADIUS, and SSH.',
+        'Hardened Layer 2 switches in NWC303 labs: dedicated Management/Native/BlackHole VLANs, sticky Port Security, DHCP Snooping trust boundaries, Rapid PVST PortFast & BPDU Guard.',
+        'Configured enterprise Wireless LAN Controller (WLC) with WPA2-Enterprise RADIUS authentication plus Syslog, NTP, and local/server-based TACACS+ VTY access.',
+      ]),
+      mitreTags: Object.freeze(['VLSM', 'Port Security', 'DHCP Snooping', 'BPDU Guard', 'AAA RADIUS', 'WPA2-Ent']),
+      evidenceSnippets: Object.freeze([
+        'switchport port-security maximum 2 · ip dhcp snooping · spanning-tree bpduguard enable',
+        'aaa new-model · radius server + SSHv2 VTY management isolation (VLAN 99)',
+      ]),
+    }),
+    Object.freeze({
+      id: 'CASE-05',
+      category: 'embedded',
+      categoryLabel: 'UAV & IoT Systems',
+      featuredOnCv: false,
+      title: 'UAV Real-Time Environmental Monitoring & Telemetry Station',
+      subtitle: 'FPTU IOT102 Group 03 (91% Contribution) · IEEE Technical Paper & Web GCS',
+      timeframe: 'Jul 2026',
+      role: 'Project Lead (91% — Hardware, Firmware, System Design, Web GCS)',
+      repoUrl: 'https://github.com/KH4NHTU0N9/FU_IOT102_DroneBasedEnvironmentalMonitoring',
+      cvFormula: {
+        context:
+          'Hazardous fire/gas leaks require aerial sensing without risking human exposure or allowing IoT telemetry stalls to destabilize the flight controller.',
+        tools: 'Realtek BW16 (RTL8720DN), ArduPilot Mamba F405, MQTT, MQ-135, DHT22, JS Web GCS',
+        result:
+          'Built isolated Dual-Rail 5V/3.3V payload (<150g, ~7.5% thrust) with 5V->2.5V ADC protection and non-blocking millis() firmware with RAM-overflow abort, achieving ~800ms alert latency and stable 45% throttle hover.',
+      },
+      summary:
+        'Hardware-isolated UAV telemetry payload and real-time MQTT Ground Control Station documented in a formal 2-column IEEE technical report.',
+      highlights: Object.freeze([
+        'Separated Flight Core (4S LiPo, 55A 4-in-1 ESC, Mamba F405 ArduPilot) from IoT Payload via 5V BEC + 3.3V LDO dual-rail isolation and 10kΩ voltage divider ADC protection.',
+        'Implemented non-blocking millis() task loop that cancels MQTT packet transmission during link drops to prevent heap overflow while keeping local buzzer/LED alarms active.',
+        'Validated across Normal, Fire, Gas Leak, and Dual-Alarm scenarios with ~800 ms sensor-to-GCS alert latency and <150 g payload weight.',
+      ]),
+      mitreTags: Object.freeze(['IEEE Paper', 'RTL8720DN', 'MQTT', 'Dual-Rail EMI', 'Non-Blocking', '<800ms']),
+      evidenceSnippets: Object.freeze([
+        'Payload < 150 g (~7.5% static thrust) · Stable hover @ 45% throttle · Alert latency ~800 ms',
+        'V_ADC = 5V × R2/(R1+R2) = 2.5V protection for 3.3V-tolerant RTL8720DN ADC pin',
+      ]),
+    }),
+    Object.freeze({
+      id: 'CASE-06',
+      category: 'embedded',
+      categoryLabel: 'AppSec & Edge AI',
+      featuredOnCv: false,
+      title: 'ShieldURL — Rate-Limited & Validated URL Shortener',
+      subtitle: 'Secure Backend Architecture · Redis Rate Limiting, CSPRNG & Automated Tests',
+      timeframe: 'Jul 2026',
+      role: 'Full-Stack & Security Engineer',
+      repoUrl: 'https://github.com/KH4NHTU0N9/TOOL-LINK-SHORTEN-WEBSITE',
+      cvFormula: {
+        context:
+          'Public URL shorteners face automated enumeration, open-redirect/XSS payloads, and burst traffic abuse unless enforced at the cache and validation layers.',
+        tools: 'Node.js (Express), Redis, MongoDB, React (Vite), Docker Compose, CSPRNG Base62',
+        result:
+          'Implemented CSPRNG Base62 short-ID generation, strict XSS/injection URL validation, Redis caching (<5ms redirect) + distributed rate limiting, MongoDB TTL expiry, and automated security checks (test_api.js).',
+      },
+      summary:
+        'Hardened full-stack URL shortener built around distributed Redis rate-limiting, cryptographically random identifiers, and strict URL sanitization.',
+      highlights: Object.freeze([
+        'Replaced predictable sequential IDs with CSPRNG Base62 token generation (`base62.js`) to mitigate link enumeration.',
+        'Added strict URL input validation (`validator.js`) blocking XSS/unsafe schemes alongside Redis-backed distributed rate limiting (`security.js`).',
+        'Containerized MongoDB + Redis via `docker-compose.yml` with TTL index expiration and automated API security test suite (`test_api.js`).',
+      ]),
+      mitreTags: Object.freeze(['AppSec', 'Redis Rate Limit', 'CSPRNG', 'XSS Prevention', 'Docker']),
+      evidenceSnippets: Object.freeze([
+        'backend/src/utils/base62.js + validator.js + config/security.js',
+        'Automated abuse & validation verification via test_api.js',
+      ]),
+    }),
   ]),
+
 });
