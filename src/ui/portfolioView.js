@@ -1163,4 +1163,148 @@ export class PortfolioView {
       this.wuGridEl.appendChild(card);
     }
   }
+
+  renderLabsSection() {
+    const root = this.roots.labsRoot;
+    if (!root) {
+      return;
+    }
+    root.textContent = '';
+
+    const head = createEl('div', 'wb-sec-head');
+    const left = createEl('div');
+    left.append(
+      createEl('span', 'wb-eyebrow', '03 // INFRASTRUCTURE & PACKET TRACER LABS'),
+      createEl('h2', 'wb-sec-title', 'NWC303 Hands-On Network Security Matrix'),
+      createEl('p', 'wb-sec-sub', '20+ completed Cisco Packet Tracer configurations covering L3 switching, switch security, WLC WPA2-Enterprise & RADIUS/TACACS+.'),
+    );
+    head.appendChild(left);
+    root.appendChild(head);
+
+    const grid = createEl('div', 'cards-grid cards-grid--2');
+    for (const track of this.data.nwcLabs) {
+      const card = createEl('article', 'wb-card');
+      const top = createEl('div', 'wb-card__top');
+      top.append(createEl('h3', 'wb-card__title', track.track), createEl('span', 'mono-tag', track.count));
+      card.appendChild(top);
+
+      const list = createEl('ul', 'lab-list');
+      for (const item of track.items) {
+        list.appendChild(createEl('li', 'lab-list__item', item));
+      }
+      card.appendChild(list);
+      grid.appendChild(card);
+    }
+    root.appendChild(grid);
+  }
+
+  renderSkillsSection() {
+    const root = this.roots.skillsRoot;
+    if (!root) {
+      return;
+    }
+    root.textContent = '';
+
+    const head = createEl('div', 'wb-sec-head');
+    const left = createEl('div');
+    left.append(
+      createEl('span', 'wb-eyebrow', '04 // TECHNICAL CAPABILITIES'),
+      createEl('h2', 'wb-sec-title', 'Operational Skills & Tooling'),
+      createEl('p', 'wb-sec-sub', 'Mapped directly to verified projects, CTF walkthroughs, and infrastructure lab outputs.'),
+    );
+    head.appendChild(left);
+    root.appendChild(head);
+
+    const grid = createEl('div', 'cards-grid cards-grid--2');
+    for (const grp of this.data.skillGroups) {
+      const card = createEl('article', 'wb-card');
+      const top = createEl('div', 'wb-card__top');
+      top.append(createEl('h3', 'wb-card__title', grp.title), createEl('span', 'mono-tag', grp.badge));
+      card.appendChild(top);
+
+      const ul = createEl('ul', 'skill-items');
+      for (const entry of grp.items) {
+        const li = createEl('li', 'skill-item');
+        li.append(createEl('strong', 'skill-item__name', entry.name), createEl('span', 'skill-item__role', entry.role));
+        ul.appendChild(li);
+      }
+      card.appendChild(ul);
+      grid.appendChild(card);
+    }
+    root.appendChild(grid);
+  }
+
+  renderCredentialsSection() {
+    const root = this.roots.credsRoot;
+    if (!root) {
+      return;
+    }
+    root.textContent = '';
+
+    const head = createEl('div', 'wb-sec-head');
+    const left = createEl('div');
+    left.append(
+      createEl('span', 'wb-eyebrow', '05 // EDUCATION, CREDENTIALS & ACTIVITIES'),
+      createEl('h2', 'wb-sec-title', 'Academic Honors, Certificates & Clubs'),
+    );
+    head.appendChild(left);
+    root.appendChild(head);
+
+    const { profile, credentials } = this.data;
+    const grid = createEl('div', 'cards-grid cards-grid--3');
+
+    // Card 1: Education & Honors
+    const edu = createEl('article', 'wb-card');
+    edu.append(
+      createEl('span', 'mono-tag', 'EDUCATION & HONORS'),
+      createEl('h3', 'wb-card__title', profile.university),
+      createEl('p', 'wb-card__sub', `${profile.degree} · ${profile.period} · ${profile.studentId}`),
+      createEl('div', 'gpa-banner', `Current GPA: ${profile.gpa}`),
+    );
+    const hList = createEl('ul', 'cred-list');
+    for (const h of [...credentials.honors, ...credentials.languageAndOffice]) {
+      const li = createEl('li', 'cred-item');
+      li.append(createEl('strong', '', h.title), createEl('span', 'cred-item__meta', `${h.issuer} · ${h.date}`));
+      hList.appendChild(li);
+    }
+    edu.appendChild(hList);
+
+    // Card 2: Coursera Verified Certs
+    const certs = createEl('article', 'wb-card');
+    certs.append(
+      createEl('span', 'mono-tag', 'VERIFIED COURSERA'),
+      createEl('h3', 'wb-card__title', 'Algorithms, Security & Python'),
+    );
+    const cList = createEl('ul', 'cred-list');
+    for (const c of credentials.coursera) {
+      const li = createEl('li', 'cred-item');
+      const row = createEl('div', 'cred-item__row');
+      row.append(createEl('strong', '', c.title), createSafeLink(c.verifyUrl, 'inline-link', 'Verify ↗'));
+      li.append(row, createEl('span', 'cred-item__meta', `${c.issuer} · ${c.date}`));
+      cList.appendChild(li);
+    }
+    certs.appendChild(cList);
+
+    // Card 3: Clubs, CTF Platforms & Research
+    const acts = createEl('article', 'wb-card');
+    acts.append(
+      createEl('span', 'mono-tag', 'CLUBS, CTF & RESEARCH'),
+      createEl('h3', 'wb-card__title', 'Community & Research Activity'),
+    );
+    const aList = createEl('ul', 'cred-list');
+    for (const act of credentials.activities) {
+      const li = createEl('li', 'cred-item');
+      const row = createEl('div', 'cred-item__row');
+      row.append(createEl('strong', '', act.title));
+      if (act.url && isSafeExternalUrl(act.url)) {
+        row.appendChild(createSafeLink(act.url, 'inline-link', 'Profile ↗'));
+      }
+      li.append(row, createEl('span', 'cred-item__meta', `${act.role} · ${act.date}`));
+      aList.appendChild(li);
+    }
+    acts.appendChild(aList);
+
+    grid.append(edu, certs, acts);
+    root.appendChild(grid);
+  }
 }
