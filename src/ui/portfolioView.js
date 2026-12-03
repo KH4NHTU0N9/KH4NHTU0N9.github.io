@@ -966,4 +966,201 @@ export class PortfolioView {
       this.openWriteupModal(wu, openerEl);
     }
   }
+
+  renderCaseStudiesSection() {
+    const root = this.roots.casesRoot;
+    if (!root) {
+      return;
+    }
+    root.textContent = '';
+
+    const head = createEl('div', 'wb-sec-head');
+    const left = createEl('div');
+    left.append(
+      createEl('span', 'wb-eyebrow', '01 // VERIFIED PROJECTS & CASE STUDIES'),
+      createEl('h2', 'wb-sec-title', 'Security Investigations, Hardening & Systems'),
+      createEl('p', 'wb-sec-sub', 'Context → Tooling & Methodology → Measured Outcomes. Click Inspect Evidence for exact detection rules & metrics.'),
+    );
+    head.appendChild(left);
+
+    const filters = createEl('div', 'filter-pills');
+    for (const cat of CASE_CATEGORIES) {
+      const btn = createEl('button', 'filter-pill', cat.label);
+      btn.type = 'button';
+      btn.addEventListener('click', () => this.filterCaseStudies(cat.id));
+      this.caseFilterButtons.set(cat.id, btn);
+      filters.appendChild(btn);
+    }
+    head.appendChild(filters);
+    root.appendChild(head);
+
+    this.caseGridEl = createEl('div', 'cards-grid cards-grid--2');
+    root.appendChild(this.caseGridEl);
+    this.filterCaseStudies('all');
+  }
+
+  filterCaseStudies(categoryId) {
+    this.activeCaseCat = categoryId;
+    for (const [id, btn] of this.caseFilterButtons.entries()) {
+      const active = id === categoryId;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-pressed', String(active));
+    }
+    if (!this.caseGridEl) {
+      return;
+    }
+    this.caseGridEl.textContent = '';
+
+    const items =
+      categoryId === 'all'
+        ? this.data.caseStudies
+        : this.data.caseStudies.filter((c) => c.category === categoryId);
+
+    for (const cs of items) {
+      const card = createEl('article', 'wb-card');
+
+      const top = createEl('div', 'wb-card__top');
+      top.append(createEl('span', 'mono-tag', `${cs.id} · ${cs.categoryLabel}`));
+      const topRight = createEl('div', 'wb-card__top-right');
+      topRight.append(createEl('span', 'muted-note', cs.timeframe), this.makeStarButton(cs.id, cs.id));
+      top.appendChild(topRight);
+
+      card.append(
+        top,
+        createEl('h3', 'wb-card__title', cs.title),
+        createEl('p', 'wb-card__sub', `${cs.role} — ${cs.subtitle}`),
+        createEl('p', 'wb-card__body', cs.cvFormula.result),
+      );
+
+      const tags = createEl('div', 'tag-row');
+      for (const tag of cs.mitreTags.slice(0, 5)) {
+        tags.appendChild(createEl('span', 'tech-tag', tag));
+      }
+      card.appendChild(tags);
+
+      const foot = createEl('div', 'wb-card__foot');
+      const inspectBtn = createEl('button', 'nb-btn nb-btn--sm nb-btn--gold', 'Inspect Evidence →');
+      inspectBtn.type = 'button';
+      inspectBtn.addEventListener('click', () => this.openCaseDetailModal(cs, inspectBtn));
+      foot.appendChild(inspectBtn);
+
+      if (cs.repoUrl && isSafeExternalUrl(cs.repoUrl)) {
+        foot.appendChild(createSafeLink(cs.repoUrl, 'inline-link', 'GitHub Repo ↗'));
+      } else {
+        foot.appendChild(createEl('span', 'muted-note', 'FPTU Lab Report'));
+      }
+      card.appendChild(foot);
+      this.caseGridEl.appendChild(card);
+    }
+  }
+
+  renderWriteupsSection() {
+    const root = this.roots.writeupsRoot;
+    if (!root) {
+      return;
+    }
+    root.textContent = '';
+
+    const head = createEl('div', 'wb-sec-head');
+    const left = createEl('div');
+    left.append(
+      createEl('span', 'wb-eyebrow', '02 // SHOW, DON’T JUST TELL · CTF WRITE-UP ARCHIVE'),
+      createEl('h2', 'wb-sec-title', 'Forensics, PCAP & CTF Investigation Walkthroughs'),
+      createEl('p', 'wb-sec-sub', 'Selected walkthroughs from 88 solved CyLab Academy (picoCTF) challenges with real CLI commands and DFIR takeaways.'),
+    );
+    this.wuCountEl = createEl('span', 'mono-tag', `${this.data.writeups.length} WALKTHROUGHS`);
+    head.append(left, this.wuCountEl);
+    root.appendChild(head);
+
+    const toolbar = createEl('div', 'wu-toolbar');
+    const searchInput = document.createElement('input');
+    searchInput.type = 'search';
+    searchInput.className = 'search-input';
+    searchInput.placeholder = 'Search write-ups (e.g. dislocker, tshark, evtx, mactime, XOR)...';
+    searchInput.setAttribute('aria-label', 'Filter CTF write-ups');
+    searchInput.addEventListener('input', () => {
+      this.wuSearchQuery = searchInput.value.trim().toLowerCase();
+      this.renderWriteupCards();
+    });
+
+    const pills = createEl('div', 'filter-pills');
+    for (const cat of WRITEUP_CATEGORIES) {
+      const btn = createEl('button', 'filter-pill', cat.label);
+      btn.type = 'button';
+      btn.addEventListener('click', () => {
+        this.activeWuCat = cat.id;
+        this.renderWriteupCards();
+      });
+      this.wuFilterButtons.set(cat.id, btn);
+      pills.appendChild(btn);
+    }
+    toolbar.append(searchInput, pills);
+    root.appendChild(toolbar);
+
+    this.wuGridEl = createEl('div', 'cards-grid cards-grid--3');
+    root.appendChild(this.wuGridEl);
+    this.renderWriteupCards();
+  }
+
+  renderWriteupCards() {
+    for (const [id, btn] of this.wuFilterButtons.entries()) {
+      const active = id === this.activeWuCat;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-pressed', String(active));
+    }
+    if (!this.wuGridEl) {
+      return;
+    }
+    this.wuGridEl.textContent = '';
+
+    const q = this.wuSearchQuery;
+    const filtered = this.data.writeups.filter((wu) => {
+      const catOk = this.activeWuCat === 'all' || wu.category === this.activeWuCat;
+      if (!catOk) {
+        return false;
+      }
+      if (!q) {
+        return true;
+      }
+      return `${wu.title} ${wu.hook} ${wu.tools.join(' ')} ${wu.steps.join(' ')}`.toLowerCase().includes(q);
+    });
+
+    if (this.wuCountEl) {
+      this.wuCountEl.textContent = `${filtered.length} / ${this.data.writeups.length} WALKTHROUGHS`;
+    }
+
+    if (filtered.length === 0) {
+      this.wuGridEl.appendChild(createEl('p', 'dashed-panel', `No write-ups matched "${this.wuSearchQuery}".`));
+      return;
+    }
+
+    for (const wu of filtered) {
+      const card = createEl('article', 'wb-card');
+      const top = createEl('div', 'wb-card__top');
+      top.append(createEl('span', 'mono-tag', `${wu.id} · ${wu.categoryLabel}`));
+      top.appendChild(this.makeStarButton(wu.id, wu.id));
+
+      card.append(
+        top,
+        createEl('h3', 'wb-card__title', wu.title),
+        createEl('p', 'wb-card__sub', wu.platform),
+        createEl('p', 'wb-card__body', wu.hook),
+      );
+
+      const tools = createEl('div', 'tag-row');
+      for (const t of wu.tools) {
+        tools.appendChild(createEl('span', 'tech-tag', t));
+      }
+      card.appendChild(tools);
+
+      const foot = createEl('div', 'wb-card__foot');
+      const btn = createEl('button', 'nb-btn nb-btn--sm', 'Read Investigation Steps →');
+      btn.type = 'button';
+      btn.addEventListener('click', () => this.openWriteupModal(wu, btn));
+      foot.appendChild(btn);
+      card.appendChild(foot);
+
+      this.wuGridEl.appendChild(card);
+    }
+  }
 }
