@@ -239,4 +239,123 @@ export class PortfolioView {
       this.roots.sidebarBackdrop.hidden = true;
     }
   }
+
+  renderSidebar() {
+    const sb = this.roots.sidebarRoot;
+    if (!sb) {
+      return;
+    }
+    sb.textContent = '';
+
+    const { profile } = this.data;
+
+    // Brand row
+    const brandRow = createEl('div', 'sb-brand-row');
+    const brandLink = createEl('a', 'sb-brand');
+    brandLink.href = '#hero-section';
+    const logoGrid = createEl('span', 'sb-logo-grid');
+    logoGrid.setAttribute('aria-hidden', 'true');
+    for (let i = 0; i < 4; i += 1) {
+      logoGrid.appendChild(createEl('span'));
+    }
+    brandLink.append(logoGrid, createEl('span', '', profile.handle));
+
+    const collapseBtn = createEl('button', 'wb-icon-btn', '|<');
+    collapseBtn.type = 'button';
+    collapseBtn.title = 'Toggle sidebar';
+    collapseBtn.addEventListener('click', () => {
+      if (window.innerWidth <= 900) {
+        this.closeMobileSidebar();
+      } else {
+        this.roots.shellRoot?.classList.toggle('is-sidebar-collapsed');
+      }
+    });
+    brandRow.append(brandLink, collapseBtn);
+    sb.appendChild(brandRow);
+
+    // Search trigger
+    const searchBtn = createEl('button', 'sb-search-trigger');
+    searchBtn.type = 'button';
+    const leftText = createEl('span', '', 'Search everything');
+    const kbdWrap = createEl('span', 'sb-search-trigger__keys');
+    kbdWrap.append(createEl('kbd', '', '⌘'), createEl('kbd', '', 'K'));
+    searchBtn.append(leftText, kbdWrap);
+    searchBtn.addEventListener('click', () => {
+      this.closeMobileSidebar();
+      this.openCommandPalette();
+    });
+    sb.appendChild(searchBtn);
+
+    // Primary nav
+    const topNav = createEl('nav', 'sb-nav-group');
+    topNav.setAttribute('aria-label', 'Workbench primary views');
+    const topLinks = [
+      { id: '#hero-section', label: 'Workbench Home', badge: 'HM', tone: 'tone-amber', active: true },
+      { id: '#soc-workbench', label: 'SOC Quick Tools', badge: 'TL', tone: 'tone-indigo', count: `${this.data.socTools.length} >` },
+      { id: '#activity-strip', label: 'Recent & Favorites', badge: '★', tone: 'tone-coral', count: `${this.favorites.size} >` },
+    ];
+    for (const item of topLinks) {
+      const a = createEl('a', item.active ? 'sb-link is-active' : 'sb-link');
+      a.href = item.id;
+      const left = createEl('span', 'sb-link__left');
+      left.append(createEl('span', `sb-badge-icon ${item.tone}`, item.badge), createEl('span', '', item.label));
+      a.appendChild(left);
+      if (item.count) {
+        a.appendChild(createEl('span', 'sb-link__right', item.count));
+      }
+      a.addEventListener('click', () => this.closeMobileSidebar());
+      topNav.appendChild(a);
+    }
+    sb.appendChild(topNav);
+
+    // Portfolio Index Tree
+    const catNav = createEl('nav', 'sb-nav-group');
+    catNav.setAttribute('aria-label', 'Portfolio categories');
+    catNav.appendChild(createEl('span', 'sb-section-label', 'DOSSIER SECTIONS'));
+    const categories = [
+      { href: '#case-studies', label: 'Case Studies', code: 'CS', tone: 'tone-blue', count: `${this.data.caseStudies.length} >` },
+      { href: '#ctf-writeups', label: 'CTF Write-ups', code: 'WU', tone: 'tone-emerald', count: `${this.data.writeups.length} >` },
+      { href: '#network-labs', label: 'Network Labs', code: 'NW', tone: 'tone-teal', count: '20+ >' },
+      { href: '#skills-matrix', label: 'Skills Matrix', code: 'SK', tone: 'tone-indigo', count: `${this.data.skillGroups.length} >` },
+      { href: '#credentials', label: 'Certs & Honors', code: 'CR', tone: 'tone-amber', count: '8 >' },
+    ];
+    for (const cat of categories) {
+      const a = createEl('a', 'sb-link');
+      a.href = cat.href;
+      const left = createEl('span', 'sb-link__left');
+      left.append(createEl('span', `sb-badge-icon ${cat.tone}`, cat.code), createEl('span', '', cat.label));
+      a.append(left, createEl('span', 'sb-link__right', cat.count));
+      a.addEventListener('click', () => this.closeMobileSidebar());
+      catNav.appendChild(a);
+    }
+    sb.appendChild(catNav);
+
+    // Bottom Actions
+    const foot = createEl('div', 'sb-footer');
+    const cvCta = createEl('button', 'sb-cta-cv');
+    cvCta.type = 'button';
+    cvCta.append(createEl('span', '', 'View 1-Page A4 CV'), createEl('span', '', 'A4 →'));
+    cvCta.addEventListener('click', () => {
+      this.closeMobileSidebar();
+      this.openCvModal(cvCta);
+    });
+    foot.appendChild(cvCta);
+
+    const extProfiles = [
+      { label: 'GitHub', href: profile.links.github },
+      { label: 'CyLab (88)', href: profile.links.cylab },
+      { label: 'TryHackMe', href: profile.links.tryhackme },
+      { label: 'Email', href: `mailto:${profile.email}`, allowMailto: true },
+    ];
+    if (isSafeExternalUrl(profile.links.linkedin)) {
+      extProfiles.splice(1, 0, { label: 'LinkedIn', href: profile.links.linkedin });
+    }
+    for (const p of extProfiles) {
+      const lnk = createSafeLink(p.href, 'sb-link', '', { allowMailto: Boolean(p.allowMailto) });
+      const left = createEl('span', 'sb-link__left', p.label);
+      lnk.append(left, createEl('span', 'sb-link__right', '↗'));
+      foot.appendChild(lnk);
+    }
+    sb.appendChild(foot);
+  }
 }
