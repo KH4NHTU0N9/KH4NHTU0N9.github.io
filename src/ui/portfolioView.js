@@ -865,4 +865,105 @@ export class PortfolioView {
     this.toolRunnerEl.append(controls, inputEl, outputEl);
     executeTool();
   }
+
+  renderActivityStrip() {
+    const root = this.roots.activityRoot;
+    if (!root) {
+      return;
+    }
+    root.textContent = '';
+
+    const grid = createEl('div', 'activity-grid');
+
+    // Left: Recent Inspections
+    const recentBox = createEl('div', 'dashed-panel');
+    const rHead = createEl('div', 'wb-card__top');
+    rHead.append(createEl('span', 'wb-eyebrow', 'RECENT TRIAGE & INSPECTIONS'), createEl('span', 'muted-note', 'LOCAL BROWSER STATE'));
+    recentBox.appendChild(rHead);
+
+    if (this.recentItems.length === 0) {
+      recentBox.append(
+        createEl('strong', '', 'NOTHING INSPECTED YET'),
+        createEl(
+          'p',
+          'wb-card__sub',
+          'Local files you drop, SOC tools you run, and Case Studies or Write-ups you inspect appear here.',
+        ),
+      );
+    } else {
+      const list = createEl('div', 'mini-item-list');
+      for (const item of this.recentItems) {
+        const btn = createEl('button', 'mini-item-btn');
+        btn.type = 'button';
+        btn.append(createEl('span', '', item.title), createEl('span', 'mono-tag', item.kind));
+        btn.addEventListener('click', () => this.openItemById(item.id, btn));
+        list.appendChild(btn);
+      }
+      recentBox.appendChild(list);
+    }
+
+    // Right: Pinned Favorites
+    const favBox = createEl('div', 'solid-panel');
+    const fHead = createEl('div', 'wb-card__top');
+    fHead.append(createEl('span', 'wb-eyebrow', 'PINNED FAVORITES'), createEl('span', 'mono-tag', `${this.favorites.size} PINNED`));
+    favBox.appendChild(fHead);
+
+    if (this.favorites.size === 0) {
+      favBox.append(
+        createEl('strong', '', '☆ PIN YOUR FAVORITES'),
+        createEl('p', 'wb-card__sub', 'Tap ☆ on any SOC tool, Case Study, or Write-up to keep quick shortcuts pinned here.'),
+      );
+    } else {
+      const list = createEl('div', 'mini-item-list');
+      for (const id of this.favorites) {
+        const meta = this.resolveItemMeta(id);
+        if (!meta) {
+          continue;
+        }
+        const btn = createEl('button', 'mini-item-btn');
+        btn.type = 'button';
+        btn.append(createEl('span', '', `★ ${meta.title}`), createEl('span', 'mono-tag', meta.kind));
+        btn.addEventListener('click', () => this.openItemById(id, btn));
+        list.appendChild(btn);
+      }
+      favBox.appendChild(list);
+    }
+
+    grid.append(recentBox, favBox);
+    root.appendChild(grid);
+  }
+
+  resolveItemMeta(id) {
+    const tool = this.data.socTools.find((t) => t.id === id);
+    if (tool) {
+      return { title: tool.shortLabel, kind: 'TOOL' };
+    }
+    const cs = this.data.caseStudies.find((c) => c.id === id);
+    if (cs) {
+      return { title: cs.cvTitle || cs.title, kind: cs.id };
+    }
+    const wu = this.data.writeups.find((w) => w.id === id);
+    if (wu) {
+      return { title: wu.title, kind: wu.id };
+    }
+    return null;
+  }
+
+  openItemById(id, openerEl) {
+    const tool = this.data.socTools.find((t) => t.id === id);
+    if (tool) {
+      this.selectTool(tool.id);
+      document.getElementById('soc-workbench')?.scrollIntoView({ behavior: 'smooth' });
+      return;
+    }
+    const cs = this.data.caseStudies.find((c) => c.id === id);
+    if (cs) {
+      this.openCaseDetailModal(cs, openerEl);
+      return;
+    }
+    const wu = this.data.writeups.find((w) => w.id === id);
+    if (wu) {
+      this.openWriteupModal(wu, openerEl);
+    }
+  }
 }
