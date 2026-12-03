@@ -46,3 +46,40 @@ export function extractAndDefangIocs(rawText) {
     total: urls.length + ips.length + domains.length + sha256.length + md5.length,
   };
 }
+
+/**
+ * Computes Shannon entropy (bits per character) and classifies DNS tunneling
+ * indicators using the IAO202 thresholds (H > 3.5 or label length > 50).
+ *
+ * @param {string} text
+ * @returns {{ entropy: number, length: number, flagged: boolean, reasons: string[] }}
+ */
+export function computeShannonEntropy(text) {
+  const s = String(text || '').trim();
+  if (!s) {
+    return { entropy: 0, length: 0, flagged: false, reasons: [] };
+  }
+  const freq = new Map();
+  for (const ch of s) {
+    freq.set(ch, (freq.get(ch) || 0) + 1);
+  }
+  let entropy = 0;
+  for (const count of freq.values()) {
+    const p = count / s.length;
+    entropy -= p * Math.log2(p);
+  }
+  const rounded = Math.round(entropy * 1000) / 1000;
+  const reasons = [];
+  if (rounded > 3.5) {
+    reasons.push('Entropy > 3.5 bits/char');
+  }
+  if (s.length > 50) {
+    reasons.push('Length > 50 chars');
+  }
+  return {
+    entropy: rounded,
+    length: s.length,
+    flagged: reasons.length > 0,
+    reasons,
+  };
+}
