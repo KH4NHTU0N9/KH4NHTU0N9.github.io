@@ -141,3 +141,93 @@ export function analyzeBeaconIntervals(rawInput) {
     error: null,
   };
 }
+
+/**
+ * Decodes common CTF / packet-forensics payload encodings purely in JS.
+ *
+ * @param {'base64-decode' | 'base64-encode' | 'hex-decode' | 'rot13' | 'url-decode' | 'xor'} mode
+ * @param {string} input
+ * @param {string} [xorKey]
+ * @returns {string}
+ */
+export function decodeTransform(mode, input, xorKey = '') {
+  const raw = String(input || '');
+  if (!raw.trim()) {
+    return '';
+  }
+
+  if (mode === 'rot13') {
+    return raw.replace(/[a-zA-Z]/g, (c) => {
+      const base = c <= 'Z' ? 65 : 97;
+      return String.fromCharCode(((c.charCodeAt(0) - base + 13) % 26) + base);
+    });
+  }
+
+  if (mode === 'url-decode') {
+    try {
+      return decodeURIComponent(raw);
+    } catch {
+      return 'Invalid percent-encoded input.';
+    }
+  }
+
+  if (mode === 'base64-encode') {
+    const bytes = new TextEncoder().encode(raw);
+    let bin = '';
+    for (const b of bytes) {
+      bin += String.fromCharCode(b);
+    }
+    return btoa(bin);
+  }
+
+  if (mode === 'base64-decode') {
+    try {
+      const clean = raw.replace(/\s+/g, '');
+      const bin = atob(clean);
+      const bytes = Uint8Array.from(bin, (ch) => ch.charCodeAt(0));
+      return new TextDecoder('utf-8', { fatal: false }).decode(bytes);
+    } catch {
+      return 'Invalid Base64 string.';
+    }
+  }
+
+  if (mode === 'hex-decode') {
+    const clean = raw.replace(/[^0-9a-fA-F]/g, '');
+    if (clean.length < 2 || clean.length % 2 !== 0) {
+      return 'Provide an even number of hexadecimal characters.';
+    }
+    const bytes = new Uint8Array(clean.length / 2);
+    for (let i = 0; i < clean.length; i += 2) {
+      bytes[i / 2] = parseInt(clean.slice(i, i + 2), 16);
+    }
+    return new TextDecoder('utf-8', { fatal: false }).decode(bytes);
+  }
+
+  if (mode === 'xor') {
+    const key = String(xorKey || '').trim();
+    if (!key) {
+      return 'Enter an ASCII XOR key (e.g. 43419304 from Rogue Tower).';
+    }
+    // Support Base64 input if valid Base64, otherwise raw UTF-8 text
+    let bytes;
+    const trimmed = raw.trim();
+    if (/^[A-Za-z0-9+/]+={0,2}$/.test(trimmed) && trimmed.length % 4 === 0) {
+      try {
+        const bin = atob(trimmed);
+        bytes = Uint8Array.from(bin, (ch) => ch.charCodeAt(0));
+      } catch {
+        bytes = new TextEncoder().encode(raw);
+      }
+    } else {
+      bytes = new TextEncoder().encode(raw);
+    }
+    const keyBytes = new TextEncoder().encode(key);
+    const out = new Uint8Array(bytes.length);
+    for (let i = 0; i < bytes.length; i += 1) {
+      out[i] = bytes[i] ^ keyBytes[i % keyBytes.length];
+    }
+    return new TextDecoder('utf-8', { fatal: false }).decode(out);
+  }
+
+  return raw;
+}
