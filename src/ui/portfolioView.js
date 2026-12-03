@@ -1307,4 +1307,272 @@ export class PortfolioView {
     grid.append(edu, certs, acts);
     root.appendChild(grid);
   }
+
+  openCommandPalette() {
+    const root = this.roots.cmdModalRoot;
+    if (!root) {
+      return;
+    }
+    this.lastOpener = document.activeElement;
+    root.textContent = '';
+
+    const backdrop = createEl('div', 'modal-backdrop');
+    backdrop.addEventListener('click', () => this.closeCommandPalette());
+
+    const panel = createEl('div', 'cmd-panel');
+    const input = document.createElement('input');
+    input.type = 'search';
+    input.className = 'cmd-input';
+    input.placeholder = 'Jump to any SOC tool, Case Study, Write-up, or 1-Page CV...';
+    input.setAttribute('aria-label', 'Command palette search');
+
+    const resultsEl = createEl('div', 'cmd-results');
+    const index = this.buildSearchIndex();
+    let selectedIdx = 0;
+    let visibleItems = index;
+
+    const renderList = () => {
+      resultsEl.textContent = '';
+      const q = input.value.trim().toLowerCase();
+      visibleItems = q
+        ? index.filter((item) => item.title.toLowerCase().includes(q) || item.kind.toLowerCase().includes(q))
+        : index;
+      selectedIdx = Math.min(selectedIdx, Math.max(0, visibleItems.length - 1));
+
+      if (visibleItems.length === 0) {
+        resultsEl.appendChild(createEl('div', 'cmd-item', 'No matching items found.'));
+        return;
+      }
+
+      visibleItems.slice(0, 12).forEach((item, idx) => {
+        const btn = createEl('button', idx === selectedIdx ? 'cmd-item is-selected' : 'cmd-item');
+        btn.type = 'button';
+        btn.append(createEl('span', 'cmd-item__title', item.title), createEl('span', 'cmd-item__type', item.kind));
+        btn.addEventListener('click', () => {
+          this.closeCommandPalette();
+          item.action();
+        });
+        resultsEl.appendChild(btn);
+      });
+    };
+
+    input.addEventListener('input', () => {
+      selectedIdx = 0;
+      renderList();
+    });
+    input.addEventListener('keydown', (ev) => {
+      if (ev.key === 'ArrowDown') {
+        ev.preventDefault();
+        selectedIdx = Math.min(Math.min(11, visibleItems.length - 1), selectedIdx + 1);
+        renderList();
+      } else if (ev.key === 'ArrowUp') {
+        ev.preventDefault();
+        selectedIdx = Math.max(0, selectedIdx - 1);
+        renderList();
+      } else if (ev.key === 'Enter' && visibleItems[selectedIdx]) {
+        ev.preventDefault();
+        this.closeCommandPalette();
+        visibleItems[selectedIdx].action();
+      }
+    });
+
+    panel.append(input, resultsEl);
+    root.append(backdrop, panel);
+    root.hidden = false;
+    document.body.classList.add('is-modal-open');
+    renderList();
+    input.focus();
+  }
+
+  closeCommandPalette() {
+    const root = this.roots.cmdModalRoot;
+    if (!root || root.hidden) {
+      return;
+    }
+    root.hidden = true;
+    document.body.classList.remove('is-modal-open');
+    this.lastOpener?.focus?.();
+  }
+
+  openCaseDetailModal(cs, openerEl) {
+    const root = this.roots.detailModalRoot;
+    if (!root) {
+      return;
+    }
+    this.recordRecent(cs.id, cs.cvTitle || cs.title, 'CASE STUDY');
+    this.lastOpener = openerEl;
+    root.textContent = '';
+
+    const backdrop = createEl('div', 'modal-backdrop');
+    backdrop.addEventListener('click', () => this.closeDetailModal());
+
+    const dialog = createEl('div', 'modal-panel');
+    const head = createEl('div', 'modal-head');
+    const titleGroup = createEl('div');
+    titleGroup.append(
+      createEl('span', 'wb-eyebrow', `${cs.id} · ${cs.categoryLabel} · ${cs.timeframe}`),
+      createEl('h2', 'modal-title', cs.title),
+    );
+    const closeBtn = createEl('button', 'nb-btn nb-btn--sm', '✕ Close');
+    closeBtn.type = 'button';
+    closeBtn.addEventListener('click', () => this.closeDetailModal());
+    head.append(titleGroup, closeBtn);
+
+    const body = createEl('div', 'modal-list');
+    body.append(
+      createEl('p', 'inline-link', `Role: ${cs.role}`),
+      createEl('p', 'wb-card__body', cs.summary),
+      createEl('h3', 'modal-subheading', 'Problem Context & Stack'),
+      createEl('p', 'wb-card__body', `${cs.cvFormula.context} (Tools: ${cs.cvFormula.tools})`),
+      createEl('h3', 'modal-subheading', 'Execution & Verified Results'),
+    );
+
+    const hlList = createEl('ul', 'modal-list');
+    for (const h of cs.highlights) {
+      hlList.appendChild(createEl('li', '', h));
+    }
+    body.appendChild(hlList);
+
+    if (cs.evidenceSnippets?.length) {
+      body.appendChild(createEl('h3', 'modal-subheading', 'Evidence & Detection Commands'));
+      body.appendChild(createEl('pre', 'code-pre', cs.evidenceSnippets.join('\n')));
+    }
+
+    dialog.append(head, body);
+    if (cs.repoUrl && isSafeExternalUrl(cs.repoUrl)) {
+      const foot = createEl('div', 'wb-card__foot');
+      foot.appendChild(createSafeLink(cs.repoUrl, 'nb-btn nb-btn--sm nb-btn--gold', 'Open GitHub Repository ↗'));
+      dialog.appendChild(foot);
+    }
+    root.append(backdrop, dialog);
+    root.hidden = false;
+    document.body.classList.add('is-modal-open');
+    closeBtn.focus();
+  }
+
+  openWriteupModal(wu, openerEl) {
+    const root = this.roots.detailModalRoot;
+    if (!root) {
+      return;
+    }
+    this.recordRecent(wu.id, wu.title, 'WRITE-UP');
+    this.lastOpener = openerEl;
+    root.textContent = '';
+
+    const backdrop = createEl('div', 'modal-backdrop');
+    backdrop.addEventListener('click', () => this.closeDetailModal());
+
+    const dialog = createEl('div', 'modal-panel');
+    const head = createEl('div', 'modal-head');
+    const titleGroup = createEl('div');
+    titleGroup.append(
+      createEl('span', 'wb-eyebrow', `${wu.id} · ${wu.categoryLabel} · ${wu.platform}`),
+      createEl('h2', 'modal-title', wu.title),
+    );
+    const closeBtn = createEl('button', 'nb-btn nb-btn--sm', '✕ Close');
+    closeBtn.type = 'button';
+    closeBtn.addEventListener('click', () => this.closeDetailModal());
+    head.append(titleGroup, closeBtn);
+
+    const body = createEl('div', 'modal-list');
+    body.appendChild(createEl('p', 'wb-card__body', wu.hook));
+
+    const toolBar = createEl('div', 'tag-row');
+    for (const t of wu.tools) {
+      toolBar.appendChild(createEl('span', 'tech-tag', t));
+    }
+    body.appendChild(toolBar);
+
+    body.appendChild(createEl('h3', 'modal-subheading', 'Investigation Steps & Methodology'));
+    const steps = createEl('ol', 'modal-steps');
+    for (const s of wu.steps) {
+      steps.appendChild(createEl('li', '', s));
+    }
+    body.appendChild(steps);
+
+    body.appendChild(createEl('h3', 'modal-subheading', 'SOC / DFIR Takeaway'));
+    body.appendChild(createEl('p', 'modal-takeaway', wu.takeaway));
+
+    dialog.append(head, body);
+    root.append(backdrop, dialog);
+    root.hidden = false;
+    document.body.classList.add('is-modal-open');
+    closeBtn.focus();
+  }
+
+  closeDetailModal() {
+    const root = this.roots.detailModalRoot;
+    if (!root || root.hidden) {
+      return;
+    }
+    root.hidden = true;
+    document.body.classList.remove('is-modal-open');
+    this.lastOpener?.focus?.();
+  }
+
+  initCvModalShell() {
+    const root = this.roots.cvModalRoot;
+    if (!root) {
+      return;
+    }
+    root.textContent = '';
+
+    const backdrop = createEl('div', 'modal-backdrop');
+    backdrop.addEventListener('click', () => this.closeCvModal());
+
+    const panel = createEl('div', 'cv-modal-panel');
+    const bar = createEl('div', 'cv-modal-toolbar');
+    bar.appendChild(createEl('span', 'wb-eyebrow', '1-PAGE A4 RESUME // ATS-FRIENDLY PRINT PREVIEW'));
+
+    const actions = createEl('div', 'cv-modal-actions');
+    const printBtn = createEl('button', 'nb-btn nb-btn--sm nb-btn--gold', 'Print / Save PDF');
+    printBtn.type = 'button';
+    printBtn.addEventListener('click', () => {
+      if (typeof window !== 'undefined' && typeof window.print === 'function') {
+        window.print();
+      }
+    });
+
+    const fullTabLink = createSafeLink(
+      this.data.profile.links.cvPage,
+      'nb-btn nb-btn--sm',
+      'Standalone A4 Page ↗',
+      { allowRelativeHtml: true },
+    );
+
+    const closeBtn = createEl('button', 'nb-btn nb-btn--sm', '✕ Close');
+    closeBtn.type = 'button';
+    closeBtn.addEventListener('click', () => this.closeCvModal());
+    this.cvCloseBtn = closeBtn;
+
+    actions.append(printBtn, fullTabLink, closeBtn);
+    bar.appendChild(actions);
+
+    const sheetWrap = createEl('div', 'cv-modal-sheet-wrap');
+    renderCvSheet(sheetWrap, this.data);
+
+    panel.append(bar, sheetWrap);
+    root.append(backdrop, panel);
+  }
+
+  openCvModal(openerEl = null) {
+    const root = this.roots.cvModalRoot;
+    if (!root) {
+      return;
+    }
+    this.lastOpener = openerEl;
+    root.hidden = false;
+    document.body.classList.add('is-modal-open');
+    this.cvCloseBtn?.focus();
+  }
+
+  closeCvModal() {
+    const root = this.roots.cvModalRoot;
+    if (!root || root.hidden) {
+      return;
+    }
+    root.hidden = true;
+    document.body.classList.remove('is-modal-open');
+    this.lastOpener?.focus?.();
+  }
 }
