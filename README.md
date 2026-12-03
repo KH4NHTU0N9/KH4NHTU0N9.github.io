@@ -1,35 +1,38 @@
-# KH4NHTU0N9.github.io
+# KH4NHTU0N9.github.io — SOC Analyst Portfolio & 1-Page A4 CV
 
-Personal developer profile (`https://kh4nhtu0n9.github.io/`) built with **zero external runtime dependencies** (vanilla HTML, CSS, and ES Modules), structured as a **Hardware Cockpit / GCS Instrumentation Workstation** (`GCS.MK2`) pairing a live CAD mathematical viewport with a real-time oscilloscope signal monitor and parametric geometry controls.
+Personal Information Security & SOC Analyst portfolio (`https://kh4nhtu0n9.github.io/`) for **Tran Khanh Tuong** (`@KH4NHTU0N9`, FPT University Ho Chi Minh City), built with zero external runtime dependencies using modular ES Modules, pure semantic HTML, and print-ready CSS.
 
-## Architecture & Highlights
+## Key Features
 
-- **CAD Spatial Viewport (`src/math/mathArt.js`, `src/math/projection3d.js`, `src/math/renderer.js`):**
-  - Switchable real-time mathematical manifolds directly from the cockpit bar (`01 WAVE`, `02 SPIRO`, `03 4D`), plus `PAUSE`/`PLAY`, `RESET` (`R`), and fullscreen `SOLO [H]`.
-  - Calibrated `48px` / `192px` CAD blueprint datum grid, perimeter ruler ticks, optical corner registration brackets, analytical `X/Y/Z` coordinate vectors & polar floor rings (`buildAxisDescriptors`), node tracking reticles (`N0 [x,y]`), and live hover crosshair.
-  - **01 WAVE:** Fourier dispersion sheet (`26 SPLINES · 2,184 PTS`).
-  - **02 SPIRO:** Coupled 3D hypotrochoid manifold (`9 RINGS · P:3 Q:7 · 1,980 PTS`).
-  - **03 4D:** Tesseract ($\mathbb{R}^4 \to \mathbb{R}^3$ perspective projection under `XW`/`ZW` rotations + meridian rings, `16V / 32E · 256 PTS`).
-- **Real-Time Oscilloscope & Control Deck (`src/math/scopeRenderer.js`, `src/ui/profileView.js`, `src/main.js`):**
-  - **`CH1 · Y(x,t)` Oscilloscope & Spectrum:** Canvas 2D waveform monitor sampling live displacement values and 18-band spectral energy directly from the active manifold's `scene.points`, reporting true `PK` and `RMS` amplitudes.
-  - **2×2 Geometry Parameter Rack:** Interactive sliders modulating real-time `HARMONIC / K` (`0.40×–2.40×`), `AMPLITUDE / A` (`0.35×–1.65×`), `PHASE_RATE` (`0.00×–2.50×`), and `CAM_OPTIC_ZM` (`0.65×–1.65×`).
-- **Capability Matrix & Repository Ledger (`src/ui/profileView.js`, `src/data/profile.js`, `styles/main.css`):**
-  - **01 // Capability Matrix:** Interactive `> grep` live filter + domain tabs across numbered module tables (`MOD.01` Embedded & Flight, `MOD.02` Security & Forensics, `MOD.03` Systems, Data & Cloud).
-  - **02 // Source Repositories:** Ruled 2-column hardware ledger (`REPO_01`..`REPO_06`) with GitHub REST API hydration, `https:` / `mailto:` URL allowlist validation (`isSafeExternalUrl`), and verified static fallback (`PROFILE_DATA`).
+- **Interactive SOC Workbench (`index.html`):**
+  - **Sidebar + `⌘K` Command Palette:** Persistent collapsible sidebar (`Home`, `SOC Quick Tools`, `Recent & Favorites`, Dossier Sections) and keyboard-driven `⌘K` search across tools, case studies, write-ups, and CV.
+  - **Universal Browser-Local Triage Dropzone:** Drag & drop any file or paste logs/IOCs (`100%` local, zero uploads) to compute Web Crypto `SHA-256`, detect magic bytes, extract & defang IOCs, and measure Shannon entropy.
+  - **Quick Actions SOC Mini-Tools (`6` Interactive Tools):** IOC Extractor & Defanger, DNS Tunneling Entropy Analyzer (`IAO202` thresholds), C2 Beacon `CV` Calculator, Cyber Decoder (`Base64`/`Hex`/`ROT13`/`XOR`), Magic Bytes & Hash Inspector, and DFIR/TShark Command Builder — with `localStorage`-backed `★` Favorites pinning and Recent history.
+  - **Case Studies (`01`), CTF Write-ups (`02`), NWC303 Labs (`03`), Skills & Credentials (`04`–`05`):** Filterable cards with interactive evidence & walkthrough modals.
+- **Standalone & Modal 1-Page A4 CV (`cv.html`):**
+  - Rendered from the same single source of truth (`src/data/portfolioData.js` + `src/ui/cvView.js`).
+  - Formatted specifically for `@page { size: A4 portrait }` print-to-PDF export on **one clean A4 page** with ATS-friendly typography.
+- **Reusable Portfolio Templates (`templates/`):**
+  - `templates/ctf-writeup-template.md`
+  - `templates/homelab-case-study-template.md`
+  - `templates/repo-readme-template.md`
 
-## Local Development & Verification
+## Adding Your LinkedIn URL Later
+
+In `src/data/portfolioData.js`, locate `profile.links.linkedin` and paste your full HTTPS LinkedIn profile URL (`https://www.linkedin.com/in/<your-slug>/`). Both `index.html` and `cv.html` automatically render the LinkedIn link once a valid `https://` URL is set.
+
+## Local Preview & Verification
 
 ```bash
-# Run unit tests (Node.js built-in test runner)
+# Run automated data, URL-safety, and HTML checks
 node --test tests/*.test.mjs
 
-# Preview statically with Python HTTP server
-python3 -m http.server 4173 --bind 127.0.0.1
+# Preview locally
+python3 -m http.server 8080
 ```
 
-## References
+## Repository Archive
 
-1. [GitHub Docs — What is GitHub Pages?](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages)
-2. [MDN Web Docs — CanvasRenderingContext2D](https://developer.mozilla.org/en-US/docs/Web/API/CanvasRenderingContext2D)
-3. [Chrome DevTools Protocol — Runtime & Page Domains](https://chromedevtools.github.io/devtools-protocol/)
-4. [Node.js Documentation — Test runner (`node:test`)](https://nodejs.org/api/test.html)
+- `case-studies/`: Detailed Markdown case studies (`IAO202`, `OSG203`, `RTL8720DN`, `NWC204`, `IOT102`, `ShieldURL`).
+- `writeups/`: 12 structured DFIR, Network, Steganography, and Web CTF write-ups (`WU-01`..`WU-12`).
+- `labs/`: [NWC303 Cisco Packet Tracer Lab Matrix](labs/nwc303-network-security-labs.md).
