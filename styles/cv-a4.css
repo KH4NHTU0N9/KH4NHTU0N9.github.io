@@ -1,0 +1,107 @@
+/* 1-Page A4 ATS-Friendly CV Styles (Shared by standalone cv.html & portfolio modal) */
+
+@page {
+  size: A4 portrait;
+  margin: 9mm 11mm;
+}
+
+.cv-standalone-body {
+  margin: 0;
+  background: #1e293b;
+  font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  color: #0f172a;
+}
+
+.cv-standalone-bar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 10px 20px;
+  background: #0f172a;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+  color: #e2e8f0;
+}
+
+.cv-standalone-bar__left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.cv-standalone-bar__hint {
+  font-size: 12.5px;
+  color: #94a3b8;
+}
+
+.cv-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 13px;
+  border-radius: 7px;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  background: #1e293b;
+  color: #f8fafc;
+  font-size: 12.5px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.cv-nav-btn--primary {
+  background: #38bdf8;
+  border-color: #38bdf8;
+  color: #082f49;
+}
+
+.cv-standalone-stage {
+  padding: 24px 16px 40px;
+  display: flex;
+  justify-content: center;
+}
+
+/* Modal Wrapper inside Portfolio */
+.cv-modal-panel {
+  position: relative;
+  z-index: 1;
+  width: min(900px, 100%);
+  max-height: 92vh;
+  display: flex;
+  flex-direction: column;
+  border-radius: 12px;
+  background: #0f172a;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  overflow: hidden;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65);
+}
+
+.cv-modal-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 12px 18px;
+  background: #0b1120;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+}
+
+.cv-modal-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.cv-modal-sheet-wrap {
+  overflow-y: auto;
+  padding: 18px;
+  background: #1e293b;
+  display: flex;
+  justify-content: center;
+}
