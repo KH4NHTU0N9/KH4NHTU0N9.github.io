@@ -457,4 +457,51 @@ export const PORTFOLIO_DATA = Object.freeze({
     }),
   ]),
 
+  nwcLabs: Object.freeze([
+    Object.freeze({
+      track: '01 // Layer 2/3 Switching & Inter-VLAN Routing',
+      count: '6 Labs',
+      items: Object.freeze([
+        '4.3.8 — Configure Layer 3 Switching & IPv4/IPv6 Inter-VLAN Routing (Lab 1 Graded)',
+        '4.2.7 — Router-on-a-Stick Inter-VLAN Routing',
+        '3.3.12 — Trunking & VLAN Segmentation Configuration',
+        '6.2.4 & 6.4.1 — EtherChannel LACP/PAgP Link Aggregation (Lab 2 Graded)',
+        '15.6.1 — IPv4 and IPv6 Static & Default Routing',
+        '7.2.10 — DHCPv4 Relay & Multi-Subnet Lease Allocation',
+      ]),
+    }),
+    Object.freeze({
+      track: '02 // Switch Security & STP Loop Defense',
+      count: '4 Labs',
+      items: Object.freeze([
+        '11.6.1 — Full Switch Security Hardening: Secure Trunk, BlackHole Unused Ports, Port Security, DHCP Snooping, PortFast & BPDU Guard (Lab 3 Graded)',
+        '11.1.10 — Sticky MAC Port Security & Violation Modes',
+        '14.8.10 — STP Loop Prevention Investigation',
+        '14.9.10 — STP Security (BPDU Guard & Root Guard)',
+      ]),
+    }),
+    Object.freeze({
+      track: '03 // Enterprise Wireless & WLC Security',
+      count: '4 Labs',
+      items: Object.freeze([
+        '13.5.1 — End-to-End Enterprise WLAN & Home Wireless Topology (Lab 4 Graded)',
+        '13.3.12 — WPA2-Enterprise WLAN with External RADIUS Server on WLC',
+        '13.2.7 — Basic WLAN Provisioning & VLAN Mapping on WLC',
+        '13.1.10 — Wireless Network & Security Isolation Configuration',
+      ]),
+    }),
+    Object.freeze({
+      track: '04 // AAA, Telemetry & Management Hardening',
+      count: '6 Labs',
+      items: Object.freeze([
+        '7.4.9 — Server-Based AAA Authentication with TACACS+ and RADIUS',
+        '7.2.6 — Local AAA Authentication for Console & VTY Lines',
+        '6.7.12 — Centralized Syslog, NTP Time Sync & SSH Operations',
+        '4.4.8 & 1.3.6 — Encrypted Passwords, RSA Keys & SSHv2 Management',
+        '1.1.7 & 1.6.2 — Switch & Router Baseline Hardening (Physical Mode)',
+        '14.3.5 — Multi-Protocol Router Configuration & Verification Review',
+      ]),
+    }),
+  ]),
+
 });
