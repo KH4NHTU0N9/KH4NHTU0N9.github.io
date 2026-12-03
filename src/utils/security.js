@@ -38,3 +38,50 @@ export function isSafeExternalUrl(rawUrl, options = {}) {
     return false;
   }
 }
+
+/**
+ * Creates a DOM element with optional class name and plain text content.
+ *
+ * @param {string} tag
+ * @param {string} [className]
+ * @param {string | number | null} [text]
+ * @returns {HTMLElement}
+ */
+export function createEl(tag, className = '', text = null) {
+  const node = document.createElement(tag);
+  if (className) {
+    node.className = className;
+  }
+  if (text !== undefined && text !== null) {
+    node.textContent = String(text);
+  }
+  return node;
+}
+
+/**
+ * Creates an anchor element only when the href passes strict URL validation;
+ * otherwise degrades safely to a non-interactive span.
+ *
+ * @param {string} href
+ * @param {string} className
+ * @param {string} label
+ * @param {{ allowMailto?: boolean, allowTel?: boolean, allowRelativeHtml?: boolean, ariaLabel?: string }} [options]
+ * @returns {HTMLElement}
+ */
+export function createSafeLink(href, className, label, options = {}) {
+  if (!isSafeExternalUrl(href, options)) {
+    return createEl('span', className, label);
+  }
+  const anchor = createEl('a', className, label);
+  anchor.href = href.trim();
+  if (options.ariaLabel) {
+    anchor.setAttribute('aria-label', options.ariaLabel);
+  }
+  const lower = href.trim().toLowerCase();
+  const isExternalHttps = lower.startsWith('https://');
+  if (isExternalHttps) {
+    anchor.target = '_blank';
+    anchor.rel = 'noopener noreferrer';
+  }
+  return anchor;
+}
