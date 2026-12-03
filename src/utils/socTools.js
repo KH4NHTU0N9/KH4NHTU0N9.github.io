@@ -231,3 +231,53 @@ export function decodeTransform(mode, input, xorKey = '') {
 
   return raw;
 }
+
+const MAGIC_SIGNATURES = [
+  { prefix: [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a], type: 'PNG Image' },
+  { prefix: [0xff, 0xd8, 0xff], type: 'JPEG Image' },
+  { prefix: [0x25, 0x50, 0x44, 0x46, 0x2d], type: 'PDF Document (%PDF-)' },
+  { prefix: [0x50, 0x4b, 0x03, 0x04], type: 'ZIP / PKWARE Archive (or DOCX/APK/JAR)' },
+  { prefix: [0x7f, 0x45, 0x4c, 0x46], type: 'ELF Executable (Linux)' },
+  { prefix: [0x4d, 0x5a], type: 'PE / MZ Executable (Windows)' },
+  { prefix: [0xd4, 0xc3, 0xb2, 0xa1], type: 'Libpcap Capture (Little-Endian .pcap)' },
+  { prefix: [0xa1, 0xb2, 0xc3, 0xd4], type: 'Libpcap Capture (Big-Endian .pcap)' },
+  { prefix: [0x0a, 0x0d, 0x0d, 0x0a], type: 'PCAP-NG Capture (.pcapng)' },
+  { prefix: [0x45, 0x6c, 0x66, 0x46, 0x69, 0x6c, 0x65], type: 'Windows Event Log (.evtx)' },
+  { prefix: [0x1f, 0x8b, 0x08], type: 'GZIP Compressed Archive (.gz)' },
+];
+
+/**
+ * Inspects leading bytes to identify file format and returns hex header string.
+ *
+ * @param {Uint8Array} bytes
+ * @returns {{ detectedType: string, hexHeader: string }}
+ */
+export function detectMagicSignature(bytes) {
+  const slice = bytes instanceof Uint8Array ? bytes.subarray(0, 16) : new Uint8Array(0);
+  const hexHeader = Array.from(slice)
+    .map((b) => b.toString(16).toUpperCase().padStart(2, '0'))
+    .join(' ');
+
+  for (const sig of MAGIC_SIGNATURES) {
+    if (slice.length >= sig.prefix.length && sig.prefix.every((b, idx) => slice[idx] === b)) {
+      return { detectedType: sig.type, hexHeader };
+    }
+  }
+  return { detectedType: 'Plaintext / Unknown Binary', hexHeader };
+}
+
+/**
+ * Computes SHA-256 hex digest using Web Crypto API.
+ *
+ * @param {ArrayBuffer | Uint8Array} buffer
+ * @returns {Promise<string>}
+ */
+export async function computeSha256Hex(buffer) {
+  if (typeof crypto === 'undefined' || !crypto.subtle) {
+    return 'Web Crypto unavailable';
+  }
+  const digest = await crypto.subtle.digest('SHA-256', buffer);
+  return Array.from(new Uint8Array(digest))
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+}
