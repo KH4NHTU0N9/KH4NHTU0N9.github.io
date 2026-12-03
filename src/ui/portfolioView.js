@@ -634,4 +634,235 @@ export class PortfolioView {
     this.dropResultEl.hidden = false;
     this.recordRecent('triage:snippet', `${label} (${iocs.total} IOCs)`, 'LOCAL TRIAGE');
   }
+
+  renderSocWorkbench() {
+    const root = this.roots.workbenchRoot;
+    if (!root) {
+      return;
+    }
+    root.textContent = '';
+
+    const head = createEl('div', 'wb-sec-head');
+    const left = createEl('div');
+    left.append(
+      createEl('span', 'wb-eyebrow', 'QUICK ACTIONS · 100% CLIENT-SIDE SOC TOOLS'),
+      createEl('h2', 'wb-sec-title', 'Interactive Blue Team & DFIR Utilities'),
+      createEl(
+        'p',
+        'wb-sec-sub',
+        'Run real DFIR calculations directly in-browser (IOC defanging, IAO202 DNS entropy, C2 beacon CV, Base64/Hex/XOR decoding, and SHA-256 magic inspection).',
+      ),
+    );
+    head.appendChild(left);
+    root.appendChild(head);
+
+    const grid = createEl('div', 'quick-grid');
+    this.toolButtons.clear();
+
+    for (const tool of this.data.socTools) {
+      const cardBtn = createEl('div', tool.id === this.activeToolId ? 'quick-btn is-active' : 'quick-btn');
+      cardBtn.setAttribute('role', 'button');
+      cardBtn.tabIndex = 0;
+
+      const leftWrap = createEl('div', 'quick-btn__left');
+      leftWrap.append(
+        createEl('span', `icon-sq tone-${tool.tone}`, TOOL_CODES[tool.id] || 'TL'),
+        createEl('span', 'quick-btn__name', tool.shortLabel),
+      );
+
+      cardBtn.append(leftWrap, this.makeStarButton(tool.id, tool.shortLabel));
+      cardBtn.addEventListener('click', () => this.selectTool(tool.id));
+      cardBtn.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Enter' || ev.key === ' ') {
+          ev.preventDefault();
+          this.selectTool(tool.id);
+        }
+      });
+
+      this.toolButtons.set(tool.id, cardBtn);
+      grid.appendChild(cardBtn);
+    }
+    root.appendChild(grid);
+
+    this.toolRunnerEl = createEl('div', 'tool-runner');
+    root.appendChild(this.toolRunnerEl);
+    this.renderActiveToolRunner();
+  }
+
+  selectTool(toolId) {
+    this.activeToolId = toolId;
+    for (const [id, btn] of this.toolButtons.entries()) {
+      btn.classList.toggle('is-active', id === toolId);
+    }
+    const tool = this.data.socTools.find((t) => t.id === toolId);
+    if (tool) {
+      this.recordRecent(tool.id, tool.name, 'SOC TOOL');
+    }
+    this.renderActiveToolRunner();
+  }
+
+  renderActiveToolRunner() {
+    if (!this.toolRunnerEl) {
+      return;
+    }
+    this.toolRunnerEl.textContent = '';
+
+    const tool = this.data.socTools.find((t) => t.id === this.activeToolId) || this.data.socTools[0];
+
+    const head = createEl('div', 'tool-runner__head');
+    const titles = createEl('div');
+    titles.append(
+      createEl('h3', 'tool-runner__title', tool.name),
+      createEl('p', 'tool-runner__desc', tool.description),
+    );
+    head.append(titles, createEl('span', 'mono-tag', 'CLIENT-SIDE ONLY'));
+    this.toolRunnerEl.appendChild(head);
+
+    if (tool.id === 'dfir-cmds') {
+      const list = createEl('div', 'mini-item-list');
+      for (const p of tool.presets) {
+        const row = createEl('div', 'tool-runner__head');
+        const label = createEl('strong', '', p.label);
+        const copyBtn = createEl('button', 'nb-btn nb-btn--sm', 'Copy Command');
+        copyBtn.type = 'button';
+        copyBtn.addEventListener('click', () => {
+          navigator.clipboard?.writeText(p.cmd);
+          copyBtn.textContent = 'Copied!';
+          setTimeout(() => {
+            copyBtn.textContent = 'Copy Command';
+          }, 1200);
+        });
+        row.append(label, copyBtn);
+        const pre = createEl('pre', 'tool-output', p.cmd);
+        list.append(row, pre);
+      }
+      this.toolRunnerEl.appendChild(list);
+      return;
+    }
+
+    if (tool.id === 'file-inspect') {
+      const controls = createEl('div', 'tool-runner__controls');
+      const fileInp = document.createElement('input');
+      fileInp.type = 'file';
+      fileInp.className = 'tool-input';
+      const out = createEl('pre', 'tool-output', 'Select any local file above to compute SHA-256 and magic-byte header locally.');
+      fileInp.addEventListener('change', async () => {
+        const f = fileInp.files?.[0];
+        if (!f) {
+          return;
+        }
+        const buf = await f.arrayBuffer();
+        const sha = await computeSha256Hex(buf);
+        const magic = detectMagicSignature(new Uint8Array(buf));
+        out.textContent = [
+          `File Name : ${f.name}`,
+          `Byte Size : ${f.size.toLocaleString()} bytes`,
+          `Signature : ${magic.detectedType}`,
+          `Header Hex: ${magic.hexHeader}`,
+          `SHA-256   : ${sha}`,
+        ].join('\n');
+      });
+      controls.appendChild(fileInp);
+      this.toolRunnerEl.append(controls, out);
+      return;
+    }
+
+    const inputEl = document.createElement('textarea');
+    inputEl.className = 'tool-textarea';
+    inputEl.value = tool.sampleInput || '';
+    const outputEl = createEl('pre', 'tool-output');
+
+    const controls = createEl('div', 'tool-runner__controls');
+    let modeSelect = null;
+    let keyInput = null;
+
+    if (tool.id === 'cyber-decode') {
+      modeSelect = document.createElement('select');
+      modeSelect.className = 'tool-select';
+      for (const [val, label] of [
+        ['xor', 'XOR Decrypt (Base64/Text)'],
+        ['base64-decode', 'Base64 Decode'],
+        ['base64-encode', 'Base64 Encode'],
+        ['hex-decode', 'Hex -> UTF-8'],
+        ['rot13', 'ROT13 Cipher'],
+        ['url-decode', 'URL Decode'],
+      ]) {
+        const opt = document.createElement('option');
+        opt.value = val;
+        opt.textContent = label;
+        modeSelect.appendChild(opt);
+      }
+      keyInput = document.createElement('input');
+      keyInput.type = 'text';
+      keyInput.className = 'tool-input';
+      keyInput.placeholder = 'XOR key (e.g. 43419304)';
+      keyInput.value = tool.sampleKey || '';
+      controls.append(modeSelect, keyInput);
+    }
+
+    const executeTool = () => {
+      const val = inputEl.value;
+      if (tool.id === 'ioc-defang') {
+        const res = extractAndDefangIocs(val);
+        outputEl.textContent = [
+          `Total Indicators: ${res.total}`,
+          `IPs     (${res.ips.length}): ${res.ips.join(', ') || '-'}`,
+          `Domains (${res.domains.length}): ${res.domains.join(', ') || '-'}`,
+          `URLs    (${res.urls.length}): ${res.urls.join(', ') || '-'}`,
+          `SHA-256 (${res.sha256.length}): ${res.sha256.join(', ') || '-'}`,
+          `MD5     (${res.md5.length}): ${res.md5.join(', ') || '-'}`,
+        ].join('\n');
+      } else if (tool.id === 'dns-entropy') {
+        const lines = val.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+        outputEl.textContent = lines.length === 0
+          ? 'Enter domain/subdomain strings (one per line).'
+          : lines.map((line) => {
+              const r = computeShannonEntropy(line);
+              const badge = r.flagged ? `[FLAGGED: ${r.reasons.join(' + ')}]` : '[NORMAL]';
+              return `${badge} H=${r.entropy} bits/char · len=${r.length} · ${line}`;
+            }).join('\n');
+      } else if (tool.id === 'beacon-cv') {
+        const r = analyzeBeaconIntervals(val);
+        outputEl.textContent = r.error
+          ? `Error: ${r.error}`
+          : [
+              `Intervals Evaluated : ${r.count}`,
+              `Mean Δt             : ${r.mean} s`,
+              `Std Deviation (σ)   : ${r.std} s`,
+              `Coeff of Variation  : ${r.cv}`,
+              `Detection Verdict   : ${r.isPeriodicBeacon ? 'PERIODIC C2 BEACON DETECTED (CV < 0.01)' : 'Variable / Human-like Timing (CV >= 0.01)'}`,
+            ].join('\n');
+      } else if (tool.id === 'cyber-decode') {
+        outputEl.textContent = decodeTransform(modeSelect.value, val, keyInput.value);
+      }
+    };
+
+    const runBtn = createEl('button', 'nb-btn nb-btn--gold nb-btn--sm', 'Run Analysis');
+    runBtn.type = 'button';
+    runBtn.addEventListener('click', executeTool);
+
+    const sampleBtn = createEl('button', 'nb-btn nb-btn--sm', 'Reset Sample');
+    sampleBtn.type = 'button';
+    sampleBtn.addEventListener('click', () => {
+      inputEl.value = tool.sampleInput || '';
+      if (keyInput) {
+        keyInput.value = tool.sampleKey || '';
+      }
+      executeTool();
+    });
+
+    const copyOutBtn = createEl('button', 'nb-btn nb-btn--sm', 'Copy Result');
+    copyOutBtn.type = 'button';
+    copyOutBtn.addEventListener('click', () => {
+      navigator.clipboard?.writeText(outputEl.textContent || '');
+    });
+
+    controls.append(runBtn, sampleBtn, copyOutBtn);
+    inputEl.addEventListener('input', executeTool);
+    modeSelect?.addEventListener('change', executeTool);
+    keyInput?.addEventListener('input', executeTool);
+
+    this.toolRunnerEl.append(controls, inputEl, outputEl);
+    executeTool();
+  }
 }
