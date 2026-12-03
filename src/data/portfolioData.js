@@ -258,4 +258,107 @@ export const PORTFOLIO_DATA = Object.freeze({
     }),
   ]),
 
+  writeups: Object.freeze([
+    Object.freeze({
+      id: 'WU-01',
+      title: 'BitLocker 2 — Extracting VMK from RAM Dump',
+      platform: 'CyLab Academy · picoCTF 2025',
+      category: 'disk',
+      categoryLabel: 'Disk & Memory',
+      tools: Object.freeze(['dislocker', 'strings / grep', 'Hex Analysis', 'NTFS Mount']),
+      hook: 'Recovered encrypted NTFS access without a recovery passphrase by carving the 32-byte Volume Master Key (VMK) directly out of a volatile memory image.',
+      steps: Object.freeze([
+        'Inspected bitlocker-2.dd partition encryption metadata using dislocker-metadata to confirm BitLocker FVE structure.',
+        'Searched memdump.mem for BitLocker pool/key header signatures (-FVE-FS- / 0x2c00... key entry offset) to locate the active AES-CCM VMK block.',
+        'Extracted raw 32-byte VMK into vmk.bin and unlocked the image via `dislocker -V bitlocker-2.dd -K vmk.bin -- /mnt/bitlocker`.',
+        'Mounted the resulting dislocker-file as read-only NTFS (`mount -o loop,ro`) to recover flag.txt cleanly.',
+      ]),
+      takeaway:
+        'Demonstrates volatile memory acquisition priority in DFIR: full-disk encryption keys remain recoverable in RAM while volumes are mounted.',
+    }),
+    Object.freeze({
+      id: 'WU-02',
+      title: 'BitLocker 1 — Hash Extraction & Password Cracking',
+      platform: 'CyLab Academy · picoCTF',
+      category: 'disk',
+      categoryLabel: 'Disk & Memory',
+      tools: Object.freeze(['bitlocker2john', 'John the Ripper', 'dislocker', 'mount']),
+      hook: 'Extracted BitLocker authentication hashes from disk image and recovered user passphrase offline before decrypting NTFS volume.',
+      steps: Object.freeze([
+        'Extracted `$bitlocker$...` hash entries from the raw disk image using `bitlocker2john -i bitlocker-1.dd`.',
+        'Targeted user-password hash (`$bitlocker$0$...`) with `john --wordlist=rockyou.txt` to recover the weak passphrase.',
+        'Decrypted volume with `dislocker -V bitlocker-1.dd -u<password> -- /mnt/bitlocker` and mounted `/mnt/bitlocker/dislocker-file`.',
+        'Verified clean unmount sequence (`umount /mnt/decrypted` -> `umount /mnt/bitlocker`) preserving evidence hygiene.',
+      ]),
+      takeaway:
+        'Highlights offline brute-force risk on weak FVE user passwords and clean loop-mount DFIR cleanup.',
+    }),
+    Object.freeze({
+      id: 'WU-03',
+      title: 'Rogue Tower — Cellular IMSI Leak & XOR Exfiltration',
+      platform: 'picoCTF 2026',
+      category: 'network',
+      categoryLabel: 'Network & Logs',
+      tools: Object.freeze(['Wireshark', 'CyberChef', 'Known-Plaintext XOR', 'Hex Decode']),
+      hook: 'Correlated rogue UDP broadcast beacons with cleartext HTTP User-Agent IMSI leaks and reconstructed multi-packet XOR exfiltration.',
+      steps: Object.freeze([
+        'Filtered `udp.port == 55000` in Wireshark and hex-decoded payload revealing `UNAUTHORIZED-TEST-NETWORK PLMN=00101 CELLID=94309`.',
+        'Filtered `http.user_agent` to identify compromised endpoint (`10.100.0.25`) registering to `CELL:94309` while leaking cleartext `IMSI:310410743419304`.',
+        'Filtered `http.request.method == "POST"` across 6 `/upload` chunks (`application/octet-stream`), reassembling Base64 payload (`48` chars -> `34` raw bytes).',
+        'Applied Known-Plaintext XOR against expected flag wrapper (`academy{`) to recover repeating key `43419304` (tail of IMSI) in CyberChef and decrypt full data.',
+      ]),
+      takeaway:
+        'Classic SOC correlation workflow: pivot from anomalous UDP discovery traffic -> endpoint identifier -> outbound POST exfiltration stream.',
+    }),
+    Object.freeze({
+      id: 'WU-04',
+      title: 'Event-Viewing — Multi-Stage Windows EVTX Investigation',
+      platform: 'CyLab Academy · picoCTF',
+      category: 'network',
+      categoryLabel: 'Network & Logs',
+      tools: Object.freeze(['evtx_dump / XML', 'grep', 'Base64', 'Windows Event IDs']),
+      hook: 'Reconstructed attacker persistence and forced-shutdown activity across Windows `.evtx` logs using Event IDs 1033, 4657, and 1074.',
+      steps: Object.freeze([
+        'Converted binary `.evtx` log into searchable XML to enumerate distinct Event IDs and anomalies.',
+        'Audited Registry value modification (`Event ID 4657`) spotting suspicious `Immediate Shutdown` entry containing Base64 fragment 2.',
+        'Pivoted backwards to application installation (`Event ID 1033`) to identify installer path and recover fragment 1.',
+        'Correlated system shutdown (`Event ID 1074`) triggered by the rogue binary to extract fragment 3 and decode the combined payload.',
+      ]),
+      takeaway:
+        'Applies core Windows SOC hunting Event IDs (1033 Software Install, 4657 Registry Change, 1074 Shutdown) to build an attack timeline.',
+    }),
+    Object.freeze({
+      id: 'WU-05',
+      title: 'Forensics Git 2 — Interrupted .git/objects Recovery',
+      platform: 'CyLab Security Academy',
+      category: 'disk',
+      categoryLabel: 'Disk & Memory',
+      tools: Object.freeze(['mmls', 'fls', 'tsk_recover', 'Python zlib']),
+      hook: 'Carved partially deleted `.git/objects` from an unmounted disk image and bulk-decompressed zlib blobs with Python.',
+      steps: Object.freeze([
+        'Mapped partition layout with `mmls` and located `.git/objects` directory inode via `fls -r -o <offset>`.',
+        'Recovered deleted/remaining Git object tree onto host storage using `tsk_recover`.',
+        'Wrote a Python script walking `objects/` subdirectories, calling `zlib.decompress()` on every raw object blob and scanning for flag markers.',
+      ]),
+      takeaway:
+        'Demonstrates automating TSK recovery with lightweight Python `zlib` decompression when Git CLI metadata (`HEAD`/index) is destroyed.',
+    }),
+    Object.freeze({
+      id: 'WU-06',
+      title: 'Timeline 0 & 1 — MACB Timestamp Anti-Forensics',
+      platform: 'CyLab Academy · picoCTF',
+      category: 'disk',
+      categoryLabel: 'Disk & Memory',
+      tools: Object.freeze(['fls -r -m', 'mactime', 'icat', 'grep', 'base64']),
+      hook: 'Detected timestomping and hidden `/etc` payload drops using TSK bodyfile generation and `mactime` MACB timeline sorting.',
+      steps: Object.freeze([
+        'Generated filesystem bodyfile with `fls -r -m "/" partition4.img > bodyfile.txt` and sorted chronologically via `mactime -b`.',
+        'Timeline 0: Filtered anomalous 1970s/1980s timestamps (`grep -E "197[0-9]|198[0-9]"`) to isolate timestomped inode `4965` and extract via `icat`.',
+        'Timeline 1: Filtered trailing `macb` entries (`tail -n 30`) catching an anomalous 49-byte file `/etc/chat` (inode `32716`) and Base64-decoded its content.',
+      ]),
+      takeaway:
+        'Showcases MACB super-timeline triage to catch both timestomping backdating and recent persistence artifacts in `/etc`.',
+    }),
+
+  ]),
 });
