@@ -359,6 +359,102 @@ export const PORTFOLIO_DATA = Object.freeze({
       takeaway:
         'Showcases MACB super-timeline triage to catch both timestomping backdating and recent persistence artifacts in `/etc`.',
     }),
-
+    Object.freeze({
+      id: 'WU-07',
+      title: 'DISKO 2 / 3 / 4 & Sleuthkit Apprentice — Partition & Inode Triage',
+      platform: 'CyLab Academy · picoCTF',
+      category: 'disk',
+      categoryLabel: 'Disk & Memory',
+      tools: Object.freeze(['mmls', 'dd', 'fls', 'icat', 'srch_strings', 'gzip']),
+      hook: 'Isolated target partitions, filtered out decoy strings, and recovered deleted compressed files by raw inode extraction.',
+      steps: Object.freeze([
+        'Used `mmls` to locate exact sector boundaries, carving only the Linux partition via `dd` to eliminate decoy flags from sibling partitions (DISKO 2).',
+        'Ran `fls -r` to trace deleted/unlinked entries (`*`) and located `flag.uni.txt` (inode `2371`), `flag.gz` (inode `522628`), and `dont-delete.gz`.',
+        'Extracted intact byte streams directly via `icat` without mounting and decompressed via `gunzip` for clean verification.',
+      ]),
+      takeaway:
+        'Builds rock-solid fluency in raw partition slicing and deleted-file recovery using The Sleuth Kit CLI.',
+    }),
+    Object.freeze({
+      id: 'WU-08',
+      title: 'Torrent Analyze — BitTorrent DHT info_hash Attribution',
+      platform: 'picoCTF 2022',
+      category: 'network',
+      categoryLabel: 'Network & Logs',
+      tools: Object.freeze(['Wireshark', 'BT-DHT Dissector', 'btdig Lookup']),
+      hook: 'Identified exfiltrated/downloaded `.iso` artifact inside P2P swarm capture by isolating BT-DHT `get_peers` info_hashes.',
+      steps: Object.freeze([
+        'Enabled BitTorrent / BT-DHT protocol dissectors inside Wireshark (`Analyze -> Enabled Protocols`).',
+        'Filtered `bt-dht.bencoded.string == "get_peers"` to isolate active peer discovery requests.',
+        'Extracted dominant 20-byte `info_hash` (`e2467cbf021192c241367b892230dc1e05c0580e`) and attributed the `.iso` filename via public DHT index.',
+      ]),
+      takeaway:
+        'Shows how P2P telemetry metadata exposes transferred payloads even when file contents are distributed across swarm peers.',
+    }),
+    Object.freeze({
+      id: 'WU-09',
+      title: 'Wireshark doo dooo do doo... — Noise Suppression & Stream Pivot',
+      platform: 'CyLab Academy · picoCTF',
+      category: 'network',
+      categoryLabel: 'Network & Logs',
+      tools: Object.freeze(['Wireshark', 'Display Filters', 'Follow HTTP Stream', 'tr / ROT13']),
+      hook: 'Eliminated >90% WS-Management POST noise traffic in one filter to isolate anomalous GET stream and decode ROT13 payload.',
+      steps: Object.freeze([
+        'Diagnosed flooding `POST /wsman/subscriptions/...` frames as background Windows Remote Management noise.',
+        'Applied exclusion filter `http && !(http.request.method == "POST")` narrowing 987 packets down to 2 outlier frames (`823`, `962`).',
+        'Followed HTTP stream on Packet `823` and decoded `cvpbPGS{...}` with `tr "A-Za-z" "N-ZA-Mn-za-m"` (ROT13).',
+      ]),
+      takeaway:
+        'Core SOC triage principle: suppress high-volume benign baseline noise first so outlier C2/data flows surface immediately.',
+    }),
+    Object.freeze({
+      id: 'WU-10',
+      title: 'Flags Are Stepic & MSB (Ukiyoe) — Image Bit-Plane Steganalysis',
+      platform: 'CyLab Academy · picoCTF',
+      category: 'steg',
+      categoryLabel: 'Steganography & Binary',
+      tools: Object.freeze(['pngcheck', 'binwalk', 'Python stepic/PIL', 'StegSolve']),
+      hook: 'Verified binwalk false positives via `pngcheck`, overcame `zsteg` stack overflow on 14k-px PNGs, and extracted MSB Bit-7 streams.',
+      steps: Object.freeze([
+        'Chunk Verification: Validated PNG integrity with `pngcheck` (30 IDAT chunks ending cleanly at `IEND`), disproving binwalk zlib false positives on compressed pixel data.',
+        'Stepic Decode: Worked around `zsteg` Ruby stack overflow on the 14,173×10,630 image using Python `PIL` (`MAX_IMAGE_PIXELS = None`) + `stepic.decode()`.',
+        'MSB Extraction: Ruled out LSB noise in StegSolve, inspected Bit-7 (MSB) bit planes visually, dumped row-order RGB Bit-7 data (`bit7.bin`), and regex-extracted the payload.',
+      ]),
+      takeaway:
+        'Combines binary chunk validation (`pngcheck`) to avoid false-positive rabbit holes with custom Python extraction when standard CLI tools hit scale limits.',
+    }),
+    Object.freeze({
+      id: 'WU-11',
+      title: 'File Polyglot, Corrupted File & Redaction Gone Wrong',
+      platform: 'CyLab Academy · picoMini',
+      category: 'steg',
+      categoryLabel: 'Steganography & Binary',
+      tools: Object.freeze(['xxd', 'hexedit', 'tail -c', 'pdftotext', 'exiftool']),
+      hook: 'Repaired broken JPEG magic bytes, sliced appended `%PDF-1.4` polyglot containers past PNG IEND, and extracted improperly redacted PDF text.',
+      steps: Object.freeze([
+        'Corrupted File: Diagnosed mangled header (`5c78`) via `xxd` and patched first bytes to `FF D8` in `hexedit` to restore valid JPEG rendering.',
+        'File Polyglot: Detected `%PDF-1.4` embedded at decimal offset 453 past PNG boundary and carved clean PDF via `tail -c +454 flag2of2-final.png > part2.pdf`.',
+        'Redaction Gone Wrong: Demonstrated visual black-box overlay vulnerability in PDFs by extracting underlying text stream intact with `pdftotext`.',
+      ]),
+      takeaway:
+        'Practical file-signature forensic instincts and real-world document sanitization awareness (visual redaction vs. stream removal).',
+    }),
+    Object.freeze({
+      id: 'WU-12',
+      title: 'Web Auth Triage: Crack the Gate 1 & Old Sessions',
+      platform: 'CyLab Security Academy',
+      category: 'web',
+      categoryLabel: 'Web & Auth',
+      tools: Object.freeze(['HTTP Headers', 'HTML Source Audit', 'ROT13', 'Cookie Inspection']),
+      hook: 'Inspected client-exposed HTML comments, decoded custom developer override headers, and analyzed weak session cookie mechanics.',
+      steps: Object.freeze([
+        'Reviewed HTML/JS responses and decoded ROT13-obfuscated developer diagnostic comments revealing a hidden HTTP verification header.',
+        'Replayed request with the expected custom authentication header to verify authorization logic behavior.',
+        'Analyzed session cookie tokens and expiration/privilege checks in Old Sessions to document why server-side session binding is mandatory.',
+      ]),
+      takeaway:
+        'Highlights common authentication anti-patterns (header-based auth trust, obfuscated comments in production, unvalidated client cookies).',
+    }),
   ]),
+
 });
