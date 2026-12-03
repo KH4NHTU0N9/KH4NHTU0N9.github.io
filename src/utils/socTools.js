@@ -83,3 +83,61 @@ export function computeShannonEntropy(text) {
     reasons,
   };
 }
+
+/**
+ * Evaluates beacon periodicity from either raw numeric delta-t intervals (seconds)
+ * or epoch/ISO timestamps. Flags automated C2 beaconing when CV < 0.01.
+ *
+ * @param {string} rawInput
+ * @returns {{
+ *   count: number,
+ *   mean: number,
+ *   std: number,
+ *   cv: number,
+ *   isPeriodicBeacon: boolean,
+ *   error: string | null
+ * }}
+ */
+export function analyzeBeaconIntervals(rawInput) {
+  const tokens = String(rawInput || '')
+    .split(/[\s,;]+/)
+    .map((t) => t.trim())
+    .filter(Boolean);
+
+  if (tokens.length < 2) {
+    return { count: 0, mean: 0, std: 0, cv: 0, isPeriodicBeacon: false, error: 'Provide at least 2 intervals (in seconds) or ISO timestamps.' };
+  }
+
+  let deltas = [];
+  const allNumbers = tokens.every((t) => /^\d+(?:\.\d+)?$/.test(t));
+  if (allNumbers) {
+    deltas = tokens.map(Number);
+  } else {
+    const times = tokens.map((t) => Date.parse(t));
+    if (times.some((ms) => Number.isNaN(ms))) {
+      return { count: 0, mean: 0, std: 0, cv: 0, isPeriodicBeacon: false, error: 'Mixed or invalid input. Enter space/comma-separated seconds (e.g. 37.001 36.999) or ISO timestamps.' };
+    }
+    times.sort((a, b) => a - b);
+    for (let i = 1; i < times.length; i += 1) {
+      deltas.push((times[i] - times[i - 1]) / 1000);
+    }
+  }
+
+  if (deltas.length < 2) {
+    return { count: deltas.length, mean: 0, std: 0, cv: 0, isPeriodicBeacon: false, error: 'Need at least 2 intervals to compute standard deviation.' };
+  }
+
+  const mean = deltas.reduce((acc, v) => acc + v, 0) / deltas.length;
+  const variance = deltas.reduce((acc, v) => acc + (v - mean) ** 2, 0) / (deltas.length - 1);
+  const std = Math.sqrt(variance);
+  const cv = mean > 0 ? std / mean : 0;
+
+  return {
+    count: deltas.length,
+    mean: Math.round(mean * 10000) / 10000,
+    std: Math.round(std * 10000) / 10000,
+    cv: Math.round(cv * 1000000) / 1000000,
+    isPeriodicBeacon: cv > 0 && cv < 0.01,
+    error: null,
+  };
+}
