@@ -504,4 +504,55 @@ export const PORTFOLIO_DATA = Object.freeze({
     }),
   ]),
 
+  skillGroups: Object.freeze([
+    Object.freeze({
+      id: 'soc',
+      title: 'SOC, DFIR & Log Analysis',
+      badge: 'PRIMARY TRACK',
+      items: Object.freeze([
+        Object.freeze({ name: 'Wireshark & tshark', role: 'PCAP filtering, stream reconstruction, DNS/HTTP beacon metrics' }),
+        Object.freeze({ name: 'tcpdump', role: 'Headless Linux packet capture & evidence hashing' }),
+        Object.freeze({ name: 'The Sleuth Kit (TSK)', role: 'mmls, fls, icat, mactime MACB timelines & tsk_recover' }),
+        Object.freeze({ name: 'Autopsy & dislocker', role: 'Disk artifact triage & BitLocker RAM VMK decryption' }),
+        Object.freeze({ name: 'Windows Event Logs', role: '.evtx XML parsing (Event IDs 4657, 1033, 1074)' }),
+        Object.freeze({ name: 'Binwalk, ExifTool & CyberChef', role: 'Firmware/polyglot carving, metadata & multi-stage decode' }),
+        Object.freeze({ name: 'MITRE ATT&CK & Threat Intel', role: 'Kill Chain, Diamond Model, VirusTotal / AbuseIPDB checks' }),
+      ]),
+    }),
+    Object.freeze({
+      id: 'network',
+      title: 'Networking & Infrastructure Defense',
+      badge: 'CISCO · PACKET TRACER',
+      items: Object.freeze([
+        Object.freeze({ name: 'VLSM & IPv4/IPv6 Routing', role: 'Multi-branch subnetting, static/default & Inter-VLAN L3' }),
+        Object.freeze({ name: 'Switch Security Hardening', role: 'Port Security, DHCP Snooping, BPDU Guard, Secure Trunk' }),
+        Object.freeze({ name: 'AAA (RADIUS & TACACS+)', role: 'Centralized device VTY/Console & WPA2-Enterprise auth' }),
+        Object.freeze({ name: 'Core Network Telemetry', role: 'Syslog centralization, NTP synchronization, SSHv2' }),
+        Object.freeze({ name: 'Core Services & Segmentation', role: 'VLANs, EtherChannel, DHCP, DNS, NAT/ACL' }),
+      ]),
+    }),
+    Object.freeze({
+      id: 'os',
+      title: 'Operating Systems & Operations',
+      badge: 'LINUX · VIRTUALIZATION',
+      items: Object.freeze([
+        Object.freeze({ name: 'Linux (Ubuntu, Kali, CentOS 10)', role: 'Service hardening, permissions, CLI forensic workflows' }),
+        Object.freeze({ name: 'systemd & journalctl', role: 'Timers, auto-healing watchdogs, root-cause log extraction' }),
+        Object.freeze({ name: 'Docker & UTM / Tailscale', role: 'Isolated lab VMs, containerized DB/Redis testbeds' }),
+        Object.freeze({ name: 'Git & GitHub Actions', role: 'Version control, CI build/test automation, artifact verification' }),
+      ]),
+    }),
+    Object.freeze({
+      id: 'dev',
+      title: 'Programming & Secure Scripting',
+      badge: 'AUTOMATION · AUDIT',
+      items: Object.freeze([
+        Object.freeze({ name: 'Python', role: 'PCAP/entropy analysis, zlib Git recovery, Flask, FastAPI, concurrent ops' }),
+        Object.freeze({ name: 'C / C++ & Embedded C', role: 'Firmware memory-safety audit (CWE remediation, ASan/UBSan)' }),
+        Object.freeze({ name: 'GNU Bash', role: 'Linux daemon monitoring, log extraction & batch CLI triage' }),
+        Object.freeze({ name: 'SQL & Web Stack', role: 'PostgreSQL, SQLite, TypeScript/JS, Redis rate limiting' }),
+      ]),
+    }),
+  ]),
+
 });
