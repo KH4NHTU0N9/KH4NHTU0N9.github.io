@@ -555,4 +555,83 @@ export const PORTFOLIO_DATA = Object.freeze({
     }),
   ]),
 
+  credentials: Object.freeze({
+    honors: Object.freeze([
+      Object.freeze({
+        title: 'Honorable Student of Trimester — Summer 2026',
+        issuer: 'FPT University (Decision No. 1394/QĐ-ĐHFPT · Ref GK2651773)',
+        date: 'Oct 2026',
+      }),
+      Object.freeze({
+        title: 'Honorable Student of Trimester — Spring 2026',
+        issuer: 'FPT University (Decision No. 786/QĐ-ĐHFPT · Ref GK2635932)',
+        date: 'Jun 2026',
+      }),
+    ]),
+    coursera: Object.freeze([
+      Object.freeze({
+        title: 'Data Structures and Algorithms Specialization (6 Courses)',
+        issuer: 'UC San Diego · Coursera',
+        date: 'Oct 31, 2026',
+        verifyUrl: 'https://coursera.org/verify/specialization/B7BL6Y586BT8',
+      }),
+      Object.freeze({
+        title: 'Generative AI for Security Fundamentals',
+        issuer: 'Edureka · Coursera',
+        date: 'Jun 28, 2026',
+        verifyUrl: 'https://coursera.org/verify/OQD67CE64KM4',
+      }),
+      Object.freeze({
+        title: 'Concurrent and Parallel Programming in Python',
+        issuer: 'Packt · Coursera',
+        date: 'Jun 18, 2026',
+        verifyUrl: 'https://coursera.org/verify/8YAU5HB0NLP5',
+      }),
+      Object.freeze({
+        title: 'Object-Oriented Programming and GUI with Python',
+        issuer: 'Arizona State University · Coursera',
+        date: 'Jun 18, 2026',
+        verifyUrl: 'https://coursera.org/verify/GNYZ8G3WMJ6H',
+      }),
+    ]),
+    languageAndOffice: Object.freeze([
+      Object.freeze({
+        title: 'TOEFL ITP — Score 517',
+        issuer: 'ETS Institutional Testing Program',
+        date: '2023',
+      }),
+      Object.freeze({
+        title: 'Microsoft Office Specialist (MOS) — Word, Excel, PowerPoint',
+        issuer: 'Microsoft / Certiport (3 Certifications)',
+        date: 'Verified',
+      }),
+    ]),
+    activities: Object.freeze([
+      Object.freeze({
+        title: 'CyLab Security Academy (picoCTF)',
+        role: '88 Challenges Solved (43 Easy · 44 Medium · 1 Hard) · 9 Learning Paths Completed',
+        date: 'Sep 2026 – Present',
+        url: 'https://learn.cylabacademy.org/users/kh4nhtu0n9',
+      }),
+      Object.freeze({
+        title: 'FIA Club (FPT Information Assurance)',
+        role: 'Member · Certificate of Participation in "Amazing Search Skills" (OSINT/Search)',
+        date: 'Oct 2026',
+        url: null,
+      }),
+      Object.freeze({
+        title: 'F-Code Club (FPTU HCMC)',
+        role: 'Member · Security & Software Engineering Study Track',
+        date: '2025 – Present',
+        url: null,
+      }),
+      Object.freeze({
+        title: 'FPTU Student Scientific Research (Summer 2026)',
+        role: 'Co-author, Team Ad Astra — "ChatGPT in Academic Writing: Exploring Acceptance and Perceptions among Vietnamese EFL Students at FPT University"',
+        date: 'Summer 2026',
+        url: null,
+      }),
+    ]),
+  }),
+
 });
