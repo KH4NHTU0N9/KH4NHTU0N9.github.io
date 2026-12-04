@@ -1,5 +1,5 @@
-import { createEl, createSafeLink, isSafeExternalUrl } from '../utils/security.js?v=pf32';
-import { PORTFOLIO_DATA } from '../data/portfolioData.js?v=pf32';
+import { createEl, createSafeLink, isSafeExternalUrl } from '../utils/security.js?v=pf33';
+import { PORTFOLIO_DATA } from '../data/portfolioData.js?v=pf33';
 
 /**
  * Builds the ordered list of clickable contact/profile links for the A4 CV header.
@@ -171,8 +171,18 @@ export function renderCvSheet(rootEl, data = PORTFOLIO_DATA) {
   );
   eduList.appendChild(liGpa);
 
+  const liCisco = createEl('li', 'cv-bullets__item');
+  liCisco.append(createEl('strong', '', 'Cisco NetAcad (Credly): '));
+  (credentials.cisco || []).forEach((cert, idx) => {
+    if (idx > 0) {
+      liCisco.appendChild(document.createTextNode(' · '));
+    }
+    liCisco.appendChild(createSafeLink(cert.verifyUrl, 'cv-inline-link', `${cert.title} (${cert.date})`));
+  });
+  eduList.appendChild(liCisco);
+
   const liCoursera = createEl('li', 'cv-bullets__item');
-  liCoursera.append(createEl('strong', '', 'Technical Certificates (Coursera): '));
+  liCoursera.append(createEl('strong', '', 'Coursera Verified: '));
   credentials.coursera.forEach((cert, idx) => {
     if (idx > 0) {
       liCoursera.appendChild(document.createTextNode(' · '));

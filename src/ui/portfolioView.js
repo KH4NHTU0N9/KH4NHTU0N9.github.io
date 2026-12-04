@@ -1,7 +1,7 @@
-import { createEl, createSafeLink, isSafeExternalUrl } from '../utils/security.js?v=pf32';
-import { PORTFOLIO_DATA, getCertificateGalleryItems } from '../data/portfolioData.js?v=pf32';
-import { renderCvSheet } from './cvView.js?v=pf32';
-import { ScrollRevealEngine, initHeroRoleCycle } from './motionEngine.js?v=pf32';
+import { createEl, createSafeLink, isSafeExternalUrl } from '../utils/security.js?v=pf33';
+import { PORTFOLIO_DATA, getCertificateGalleryItems } from '../data/portfolioData.js?v=pf33';
+import { renderCvSheet } from './cvView.js?v=pf33';
+import { ScrollRevealEngine, initHeroRoleCycle } from './motionEngine.js?v=pf33';
 
 const CASE_CATEGORIES = [
   { id: 'all', label: 'All (6)' },
@@ -19,19 +19,21 @@ const WRITEUP_CATEGORIES = [
 ];
 
 const CERT_CATEGORIES = [
-  { id: 'all', label: 'All (7)' },
+  { id: 'all', label: 'All (10)' },
+  { id: 'cisco', label: 'Cisco / Credly (3)' },
   { id: 'coursera', label: 'Coursera (4)' },
   { id: 'honor', label: 'FPTU Honors & Club (3)' },
 ];
 
 const HERO_ROLES = Object.freeze([
   'SOC Analyst Intern',
+  'Cisco CyberOps Associate',
   'Digital Forensics & DFIR',
   'PCAP & Log Hunting',
-  'Network Security & Hardening',
 ]);
 
 const MARQUEE_TOOLS = Object.freeze([
+  'Cisco CyberOps Associate',
   'Wireshark',
   'tshark',
   'tcpdump',
@@ -590,9 +592,9 @@ export class PortfolioView {
     }
     container.appendChild(skillsGrid);
 
-    // Academic Standing & Activity Summary Row
+    // Academic Standing, Cisco NetAcad & Activity Summary (2x2 Grid)
     const { profile, credentials } = this.data;
-    const summaryGrid = createEl('div', 'cards-grid cards-grid--3');
+    const summaryGrid = createEl('div', 'cards-grid cards-grid--2');
 
     const edu = createEl('article', 'sub-card');
     edu.setAttribute('data-reveal', '');
@@ -616,9 +618,27 @@ export class PortfolioView {
     }
     edu.appendChild(hList);
 
+    const ciscoCard = createEl('article', 'sub-card');
+    ciscoCard.setAttribute('data-reveal', '');
+    ciscoCard.append(
+      createEl('span', 'tag tag--accent', 'CISCO NETACAD · CREDLY (3)'),
+      createEl('h3', 'sub-card__title', 'CyberOps Associate & CCNA Track'),
+    );
+    const ciscoList = createEl('ul', 'cred-list');
+    for (const c of credentials.cisco || []) {
+      const li = createEl('li', 'cred-item');
+      const row = createEl('div', 'cred-item__row');
+      const actions = createEl('span', 'cred-row-actions');
+      actions.append(this.createCertPreviewButton('Cert', c), createSafeLink(c.verifyUrl, 'inline-link', 'Credly ↗'));
+      row.append(createEl('strong', '', c.title), actions);
+      li.append(row, createEl('span', 'cred-item__meta', `${c.issuer} · ${c.date}`));
+      ciscoList.appendChild(li);
+    }
+    ciscoCard.appendChild(ciscoList);
+
     const certs = createEl('article', 'sub-card');
     certs.setAttribute('data-reveal', '');
-    certs.append(createEl('span', 'tag', 'VERIFIED COURSERA'), createEl('h3', 'sub-card__title', 'Algorithms, Security & Python'));
+    certs.append(createEl('span', 'tag', 'VERIFIED COURSERA (4)'), createEl('h3', 'sub-card__title', 'Algorithms, Security & Python'));
     const cList = createEl('ul', 'cred-list');
     for (const c of credentials.coursera) {
       const li = createEl('li', 'cred-item');
@@ -649,7 +669,7 @@ export class PortfolioView {
     }
     acts.appendChild(aList);
 
-    summaryGrid.append(edu, certs, acts);
+    summaryGrid.append(edu, ciscoCard, certs, acts);
     container.appendChild(summaryGrid);
 
     // Visual Certificate Gallery (WebP + Lightbox + Original PDFs)
@@ -659,7 +679,7 @@ export class PortfolioView {
     galleryCopy.setAttribute('data-reveal', '');
     galleryCopy.append(
       createEl('span', 'eyebrow', 'ATTACHED CERTIFICATE ARCHIVE · CLICK TO INSPECT'),
-      createEl('h3', 'cert-gallery-title', 'Verified Certificate Gallery (7)'),
+      createEl('h3', 'cert-gallery-title', 'Verified Certificate Gallery (10)'),
     );
     const certFilters = createEl('div', 'filter-pills');
     this.certFilterButtons.clear();
@@ -1059,7 +1079,8 @@ export class PortfolioView {
       );
     }
     if (cert.verifyUrl && isSafeExternalUrl(cert.verifyUrl)) {
-      actionRow.appendChild(createSafeLink(cert.verifyUrl, 'btn btn--outline btn--sm', 'Verify on Coursera ↗'));
+      const verifyLabel = cert.verifyUrl.includes('credly.com') ? 'Verify on Credly ↗' : 'Verify on Coursera ↗';
+      actionRow.appendChild(createSafeLink(cert.verifyUrl, 'btn btn--outline btn--sm', verifyLabel));
     }
     foot.append(createEl('span', 'muted-meta', 'Press Esc or click outside to close'), actionRow);
 

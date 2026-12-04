@@ -1,11 +1,11 @@
-import { PORTFOLIO_DATA } from './data/portfolioData.js?v=pf32';
-import { PortfolioView } from './ui/portfolioView.js?v=pf32';
-import { renderCvSheet } from './ui/cvView.js?v=pf32';
+import { PORTFOLIO_DATA } from './data/portfolioData.js?v=pf33';
+import { PortfolioView } from './ui/portfolioView.js?v=pf33';
+import { renderCvSheet } from './ui/cvView.js?v=pf33';
 import {
   initThemeToggle,
   bindTopNavScrollSpy,
   initPointerInteractions,
-} from './ui/motionEngine.js?v=pf32';
+} from './ui/motionEngine.js?v=pf33';
 
 /**
  * Sets up mobile top-bar navigation dropdown drawer with close-on-click behavior.
