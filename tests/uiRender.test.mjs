@@ -101,9 +101,9 @@ test('PortfolioView renders all one-page sections and modals without runtime err
   };
 
   try {
-    const { PortfolioView } = await import('../src/ui/portfolioView.js?v=pf33');
+    const { PortfolioView } = await import('../src/ui/portfolioView.js?v=pf35');
     const roots = {
-      heroRoot: createStubNode('section'),
+      aboutRoot: createStubNode('section'),
       projectsRoot: createStubNode('section'),
       writeupsRoot: createStubNode('section'),
       credsRoot: createStubNode('section'),
@@ -113,15 +113,16 @@ test('PortfolioView renders all one-page sections and modals without runtime err
       cvModalRoot: createStubNode('div'),
     };
     const view = new PortfolioView(roots);
-    assert.equal(view.caseGridEl.children.length, 6);
-    assert.equal(view.wuGridEl.children.length, 12);
+    assert.equal(view.caseListEl.children.length, 6);
+    assert.equal(view.wuListEl.children.length, 12);
     assert.equal(view.certGridEl.children.length, 10);
+    assert.ok(roots.aboutRoot.children.length > 0);
     assert.ok(roots.projectsRoot.children.length > 0);
     assert.ok(roots.contactRoot.children.length > 0);
     assert.ok(view.buildSearchIndex().length >= 28);
 
     view.filterCaseStudies('soc');
-    assert.equal(view.caseGridEl.children.length, 1);
+    assert.equal(view.caseListEl.children.length, 1);
 
     view.filterCertificates('cisco');
     assert.equal(view.certGridEl.children.length, 3);

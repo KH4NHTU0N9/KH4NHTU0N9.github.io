@@ -4,10 +4,10 @@ Personal Information Security & SOC Analyst portfolio (`https://kh4nhtu0n9.githu
 
 ## Key Features
 
-- **One-Page Editorial SOC Portfolio (`index.html`):**
-  - **Fixed 4-Section Scroll-Spy Navbar + Dark/Light Mode:** Sticky top header (`Projects`, `Write-ups`, `Skills & Certs`, `Contact`) with automatic active highlight on scroll, `⌘K` Command Palette, and Dark/Light theme switcher.
-  - **Minimal Typography & Motion System (`Space Grotesk` + `Inter`, Signal Lime accent):** Hero line reveal & role ticker, desktop custom precision cursor & magnetic CTAs, scroll-triggered reveals & KPI counters, horizontal tool marquee, and Problem -> Approach -> Outcome storytelling project cards.
-  - **WebP Certificate Gallery (`assets/certs/`) & Modals:** Filterable `All (10)` / `Cisco / Credly (3)` / `Coursera (4)` / `FPTU Honors & Club (3)` certificate previews (`CyberOps Associate`, `2× CCNA`, `4× Coursera`, `2× Honorable Student`, `FIA`) in WebP format with full-size lightbox inspection, Credly/Coursera verify links, and original PDF downloads.
+- **Minimalist Single-Column SOC Portfolio (`index.html`):**
+  - **Clean Academic Layout (`al-folio` inspired):** Centered `840px` reading column (`#1c1c1d` dark default + `#ffffff` light mode toggle, Roboto + Roboto Slab typography) with thin top reading progress bar and 4-link scroll-spy navigation (`About`, `Projects`, `Write-ups`, `Skills & Certs`), plus `⌘K` search.
+  - **Bio, Milestones & Publication-Style Archive:** Narrative About section with monospace summary sidebar, borderless `milestones` table, filterable `selected projects & labs` list, searchable `ctf & forensics write-ups`, expandable NWC303 lab tracks, and compact WebP certificate gallery.
+  - **WebP Certificate Gallery (`assets/certs/`) & Modals:** Filterable `All (10)` / `Cisco / Credly (3)` / `Coursera (4)` / `FPTU Honors & Club (3)` certificate previews (`CyberOps Associate`, `2× CCNA`, `4× Coursera`, `2× Honorable Student`, `FIA`) in WebP format with lightbox preview, Credly/Coursera verify links, and original PDF downloads.
 - **Standalone & Modal 1-Page A4 CV (`cv.html`):**
   - Rendered from the same single source of truth (`src/data/portfolioData.js` + `src/ui/cvView.js`).
   - Formatted specifically for `@page { size: A4 portrait }` print-to-PDF export on **one clean A4 page** with ATS-friendly typography.
