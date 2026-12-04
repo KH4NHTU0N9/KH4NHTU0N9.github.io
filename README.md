@@ -35,3 +35,4 @@ python3 -m http.server 8080
 - `case-studies/`: Detailed Markdown case studies (`IAO202`, `OSG203`, `RTL8720DN`, `NWC204`, `IOT102`, `ShieldURL`).
 - `writeups/`: 12 structured DFIR, Network, Steganography, and Web CTF write-ups (`WU-01`..`WU-12`).
 - `labs/`: [NWC303 Cisco Packet Tracer Lab Matrix](labs/nwc303-network-security-labs.md).
+- `assets/certs/`: Verified FPTU Honorable Student merit certificates, Coursera certificates (PDF + rendered JPG previews), and FIA Club participation certificate.

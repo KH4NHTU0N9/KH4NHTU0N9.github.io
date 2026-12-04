@@ -1,8 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
 import { isSafeExternalUrl } from '../src/utils/security.js';
-import { PORTFOLIO_DATA } from '../src/data/portfolioData.js';
+import { PORTFOLIO_DATA, getCertificateGalleryItems } from '../src/data/portfolioData.js';
 import { buildCvHeaderLinks } from '../src/ui/cvView.js';
+
+const ROOT = path.resolve(import.meta.dirname, '..');
 
 test('isSafeExternalUrl enforces strict protocol allowlist', () => {
   assert.equal(isSafeExternalUrl('https://github.com/KH4NHTU0N9'), true);
@@ -13,6 +17,8 @@ test('isSafeExternalUrl enforces strict protocol allowlist', () => {
   assert.equal(isSafeExternalUrl('tel:+84901776487', { allowTel: true }), true);
   assert.equal(isSafeExternalUrl('./cv.html', { allowRelativeHtml: true }), true);
   assert.equal(isSafeExternalUrl('../etc/passwd', { allowRelativeHtml: true }), false);
+  assert.equal(isSafeExternalUrl('./assets/certs/fptu-honorable-summer-2026.jpg', { allowRelativeAsset: true }), true);
+  assert.equal(isSafeExternalUrl('./assets/certs/../secret.pdf', { allowRelativeAsset: true }), false);
 });
 
 test('all embedded URLs, case studies, write-ups, and Coursera certs pass validation', () => {
@@ -26,6 +32,17 @@ test('all embedded URLs, case studies, write-ups, and Coursera certs pass valida
 
   for (const cert of PORTFOLIO_DATA.credentials.coursera) {
     assert.equal(isSafeExternalUrl(cert.verifyUrl), true, cert.title);
+  }
+
+  const gallery = getCertificateGalleryItems(PORTFOLIO_DATA);
+  assert.equal(gallery.length, 7);
+  for (const cert of gallery) {
+    assert.equal(isSafeExternalUrl(cert.imagePath, { allowRelativeAsset: true }), true, cert.id);
+    assert.equal(fs.existsSync(path.join(ROOT, cert.imagePath)), true, `Missing cert image: ${cert.imagePath}`);
+    if (cert.pdfPath) {
+      assert.equal(isSafeExternalUrl(cert.pdfPath, { allowRelativeAsset: true }), true, cert.id);
+      assert.equal(fs.existsSync(path.join(ROOT, cert.pdfPath)), true, `Missing cert PDF: ${cert.pdfPath}`);
+    }
   }
 
   for (const cs of PORTFOLIO_DATA.caseStudies) {
