@@ -6,7 +6,7 @@
 const MAILTO_RE = /^mailto:[^\s@/?#]+@[^\s@/?#]+\.[^\s@/?#]+$/i;
 const TEL_RE = /^tel:\+?[0-9\s-]{7,20}$/;
 const RELATIVE_HTML_RE = /^(?:\.\/)?[a-z0-9._/-]+\.html(?:[?#][^\s]*)?$/i;
-const RELATIVE_CERT_ASSET_RE = /^(?:\.\/)?assets\/certs\/[a-z0-9._-]+\.(?:jpe?g|png|webp|pdf)$/i;
+const RELATIVE_ASSET_RE = /^(?:\.\/)?assets\/(?:certs|reports)\/[a-z0-9._-]+\.(?:jpe?g|png|webp|pdf)$/i;
 
 /**
  * Validates external or contact URLs using an explicit protocol allowlist.
@@ -33,7 +33,7 @@ export function isSafeExternalUrl(rawUrl, options = {}) {
   if (options.allowRelativeHtml && !trimmed.includes('..') && RELATIVE_HTML_RE.test(trimmed)) {
     return true;
   }
-  if (options.allowRelativeAsset && !trimmed.includes('..') && RELATIVE_CERT_ASSET_RE.test(trimmed)) {
+  if (options.allowRelativeAsset && !trimmed.includes('..') && RELATIVE_ASSET_RE.test(trimmed)) {
     return true;
   }
   try {

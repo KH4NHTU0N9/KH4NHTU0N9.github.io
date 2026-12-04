@@ -41,18 +41,18 @@ export const PORTFOLIO_DATA = Object.freeze({
       Object.freeze({
         channel: 'DNS Tunneling (iodine -r)',
         protocol: 'UDP / 53 · NULL Qry',
-        requests: '222 queries',
-        interval: '2.915s ± 1.677s',
-        cv: '0.575',
-        signal: '26/222 H > 3.5 · 45/222 rule flags',
+        requests: '1,364 queries',
+        interval: '4.007s median (98.8% ok)',
+        cv: '0.239',
+        signal: 'D1-D3 rules catch 100% · 0/40 baseline FP',
         severity: 'amber',
       }),
       Object.freeze({
         channel: 'HTTP C2 Beaconing (beacon.py)',
         protocol: 'TCP / 8080 · GET',
-        requests: '56 requests',
-        interval: '37.0003s ± 2.9ms',
-        cv: '0.000079',
+        requests: '138 requests',
+        interval: '37.0003s ± 1.32ms',
+        cv: '0.000036',
         signal: 'Fixed 270B frame · CV < 0.01 catches 100%',
         severity: 'cyan',
       }),
@@ -77,27 +77,33 @@ export const PORTFOLIO_DATA = Object.freeze({
       cvRole: 'Team Lead – Lab Setup',
       title: 'Incident Investigation: DNS Tunneling & HTTP C2 Beaconing',
       subtitle: 'FPTU IAO202 Group 07 · Lab Architecture, PCAP Telemetry & IR Playbook',
-      timeframe: 'Oct 2026',
+      timeframe: 'Oct – Nov 2026',
       role: 'Team Lead – Lab Setup & Quantitative Investigation',
       repoUrl: null,
+      reportUrl: './assets/reports/iao202-final-report-group07.pdf',
+      reportLabel: 'Final Report PDF ↗',
+      demoUrl: 'https://drive.google.com/drive/folders/1y0F0BEV9a5akRi9MuvRkCgfRTLdUUtW2',
+      demoLabel: 'PCAP Evidence (Drive) ↗',
+      slidesUrl: null,
+      slidesLabel: null,
       cvFormula: {
         context:
-          'Simulated iodine DNS tunneling & HTTP beaconing across Ubuntu 24.04 VMs (UTM + Tailscale) using tcpdump, tshark, Python, VirusTotal & MITRE ATT&CK.',
+          'Simulated iodine DNS tunneling & HTTP beaconing across Ubuntu 24.04 VMs (UTM + Tailscale) using tcpdump, tshark, Python, Cisco Umbrella 1M baseline & MITRE ATT&CK.',
         tools: 'tcpdump, Wireshark, tshark, Python, VirusTotal, AbuseIPDB, MITRE ATT&CK',
         result:
-          'Quantified 222 DNS NULL queries (CV 0.575; 26 entropy >3.5; 45 flagged) vs. 56 HTTP beacons (37.0003s ± 2.9ms, CV 0.000079); delivered Kill Chain timeline & 4-phase IR playbook.',
+          'Quantified 1,364 DNS NULL queries (CV 0.239, 98.8% answered) vs. 138 HTTP beacons (37.0003s ± 1.32ms, CV 0.000036); benchmarked entropy (17.8% Umbrella FP) vs. behavioral rules (D1–D4, 0 FP).',
       },
       summary:
-        'Built a two-node Ubuntu 24.04 attack/victim lab over Tailscale CGNAT and analyzed captured PCAPs to compare timing-based vs. payload-entropy detection rules.',
+        'Built a two-node Ubuntu 24.04 attack/victim lab over Tailscale CGNAT and analyzed captured 85-minute PCAPs against a 1M Cisco Umbrella baseline to separate timing vs. protocol detection rules.',
       highlights: Object.freeze([
         'Configured attacker (100.105.159.28) and victim (100.113.162.55) Ubuntu 24.04 VMs using iodine -r (dns0) and scheduled HTTP beacon.py (TCP/8080, 37s interval).',
-        'Quantified beacon periodicity via inter-arrival stats: mean 37.0003s, SD 0.0029s, CV 0.000079 — proving CV < 0.01 detects 56/56 beacons while DNS tunneling (CV 0.575) requires NULL query type and entropy/length filtering.',
-        'Verified PCAP integrity with SHA-256 hashes, ran VirusTotal/AbuseIPDB checks (showing reputation blocklists miss CGNAT IPs at 0/91), mapped T1071.004 / T1572 / T1071.001 / T1041, and authored Detect-Contain-Eradicate-Recover steps.',
+        'Quantified beacon periodicity via inter-arrival stats: 138 requests, mean 37.000262s, SD 1.32ms, CV 0.000036 (CV < 0.01 catches 138/138 beacons), while DNS tunneling sent 1,364 unique NULL queries (CV 0.239).',
+        'Tested rules against 1,000,000 Cisco Umbrella domains + 40 normal baseline queries: entropy > 3.5 flagged 17.8% false positives while NULL type / resolver-bypass / volume rules (D1–D4) achieved 100% detection and 0 FP.',
       ]),
-      mitreTags: Object.freeze(['T1071.004', 'T1572', 'T1071.001', 'T1041', 'Kill Chain', 'Diamond Model']),
+      mitreTags: Object.freeze(['T1071.004', 'T1572', 'T1071.001', 'Kill Chain', 'Diamond Model']),
       evidenceSnippets: Object.freeze([
-        'tshark -Y "dns.qry.type == 10"  # Flags 222 NULL queries to group07.iao202.local',
-        'CV = std(Δt) / mean(Δt) < 0.01  # Isolates all 56 periodic HTTP beacons (270 B frame)',
+        'tshark -r cap.pcap -Y "dns.flags.response==0 && dns.qry.type==10"  # D1: 1,364 tunnel hits, 0 normal',
+        'CV = std(Δt) / mean(Δt) < 0.01  # D4: isolates all 138 periodic HTTP beacons (CV 0.000036)',
       ]),
     }),
     Object.freeze({
@@ -112,6 +118,12 @@ export const PORTFOLIO_DATA = Object.freeze({
       timeframe: 'Jul 2026',
       role: 'Systems & Automation Engineer',
       repoUrl: 'https://github.com/KH4NHTU0N9/FU_OSG203_UsingAIToMonitoringSystemCTL',
+      reportUrl: './assets/reports/osg203-topic12-report.pdf',
+      reportLabel: 'Report PDF ↗',
+      demoUrl: 'https://drive.google.com/file/d/1EfhWCxVk5MubSNVSB7tVIMB_CezSyOqc/view?usp=drive_link',
+      demoLabel: 'Video Demo ↗',
+      slidesUrl: null,
+      slidesLabel: null,
       cvFormula: {
         context:
           'Built automated CentOS 10 daemon recovery & log triage pipeline using GNU Bash, systemd timers, journalctl, Python (Flask), Groq Llama 3.1 & Gmail SMTP.',
@@ -144,6 +156,12 @@ export const PORTFOLIO_DATA = Object.freeze({
       timeframe: 'Jul 2026',
       role: 'Firmware Architect & Security Auditor',
       repoUrl: 'https://github.com/KH4NHTU0N9/RLT8720dn-MULTI-ATTACK-TOOLS-FOR-WIFI-AND-BLUETOOTH',
+      reportUrl: 'https://github.com/KH4NHTU0N9/RLT8720dn-MULTI-ATTACK-TOOLS-FOR-WIFI-AND-BLUETOOTH/blob/main/SECURITY_AUDIT.md',
+      reportLabel: 'Security Audit Report ↗',
+      demoUrl: null,
+      demoLabel: null,
+      slidesUrl: null,
+      slidesLabel: null,
       cvFormula: {
         context:
           'Audited and modularized dual-band Wi-Fi 2.4/5GHz & BLE firmware for RTL8720DN (~250 KB FreeRTOS heap) using C/C++17, AmebaD SDK, LwIP, ASan & UBSan.',
@@ -176,6 +194,12 @@ export const PORTFOLIO_DATA = Object.freeze({
       timeframe: 'Aug – Nov 2026',
       role: 'Team Lead (NWC204) & Sole Lab Implementer (NWC303)',
       repoUrl: 'https://github.com/KH4NHTU0N9/FU_NWC202-PROJECT-HOTEL-NETWORK-SYSTEM-DESIGN',
+      reportUrl: './assets/reports/nwc204-hotel-networking-report.pdf',
+      reportLabel: 'Report PDF ↗',
+      demoUrl: 'https://github.com/KH4NHTU0N9/FU_NWC202-PROJECT-HOTEL-NETWORK-SYSTEM-DESIGN/blob/main/NWC204-IA2002-GROUP1-HOTEL_NETWORKING.pkt',
+      demoLabel: 'Packet Tracer (.pkt) ↗',
+      slidesUrl: null,
+      slidesLabel: null,
       cvFormula: {
         context:
           'Engineered segmented multi-branch network infrastructure and 20+ Packet Tracer security labs using Cisco IOS, VLSM, Inter-VLAN L3, RADIUS/TACACS+ & SSH.',
@@ -206,6 +230,12 @@ export const PORTFOLIO_DATA = Object.freeze({
       timeframe: 'Jul 2026',
       role: 'Project Lead (91% — Hardware, Firmware, System Design, Web GCS)',
       repoUrl: 'https://github.com/KH4NHTU0N9/FU_IOT102_DroneBasedEnvironmentalMonitoring',
+      reportUrl: './assets/reports/iot102-uav-final-report.pdf',
+      reportLabel: 'IEEE Report PDF ↗',
+      demoUrl: 'https://drive.google.com/drive/folders/1CTxvq81KssMVW7cXtG5gPIfYXo1hmW_D?usp=sharing',
+      demoLabel: 'Video Demo ↗',
+      slidesUrl: 'https://canva.link/r19h4ob92zx0zlx',
+      slidesLabel: 'Slides ↗',
       cvFormula: {
         context:
           'Hazardous fire/gas leaks require aerial sensing without risking human exposure or allowing IoT telemetry stalls to destabilize the flight controller.',
@@ -236,6 +266,12 @@ export const PORTFOLIO_DATA = Object.freeze({
       timeframe: 'Jul 2026',
       role: 'Full-Stack & Security Engineer',
       repoUrl: 'https://github.com/KH4NHTU0N9/TOOL-LINK-SHORTEN-WEBSITE',
+      reportUrl: null,
+      reportLabel: null,
+      demoUrl: null,
+      demoLabel: null,
+      slidesUrl: null,
+      slidesLabel: null,
       cvFormula: {
         context:
           'Public URL shorteners face automated enumeration, open-redirect/XSS payloads, and burst traffic abuse unless enforced at the cache and validation layers.',
