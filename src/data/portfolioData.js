@@ -14,7 +14,7 @@ export const PORTFOLIO_DATA = Object.freeze({
     headline:
       'Information Security undergraduate building reproducible packet-analysis pipelines, disk/memory forensics workflows, Linux auto-healing monitors, and hardened network topologies.',
     careerObjective:
-      'Information Assurance undergraduate at FPT University (GPA 8.57/10, 2× Honorable Student) targeting a SOC Analyst Intern role. Hands-on experience in PCAP intrusion analysis (tcpdump, tshark, MITRE ATT&CK), disk/memory/log forensics (88 CyLab solves, 25+ write-ups), Linux systemd telemetry, and Cisco switch/AAA hardening.',
+      'Information Assurance undergraduate at FPT University (GPA 8.57/10, 2× Honorable Student; Cisco CyberOps Associate & 2× CCNA) targeting a SOC Analyst Intern role. Hands-on experience in PCAP intrusion analysis (tcpdump, tshark, MITRE ATT&CK), DFIR triage (88 CyLab solves, 25+ write-ups), Linux systemd telemetry, and Cisco switch/AAA hardening.',
     location: 'Ho Chi Minh City, Vietnam',
     email: 'khanhtuong2302@gmail.com',
     phoneDisplay: '0901 776 487',
@@ -556,6 +556,41 @@ export const PORTFOLIO_DATA = Object.freeze({
   ]),
 
   credentials: Object.freeze({
+    cisco: Object.freeze([
+      Object.freeze({
+        id: 'cisco-cyberops-associate',
+        category: 'cisco',
+        badge: 'CISCO · CREDLY',
+        title: 'CyberOps Associate',
+        issuer: 'Cisco Networking Academy · FPTU HCMC (ID 1fdae995-619a-4c66-bf1e-9c59023d8400)',
+        date: 'Nov 14, 2026',
+        verifyUrl: 'https://www.credly.com/badges/e4d6dc8c-55d8-4e4a-908f-46d40d48c456',
+        imagePath: './assets/certs/cisco-cyberops-associate.webp',
+        pdfPath: './assets/certs/cisco-cyberops-associate.pdf',
+      }),
+      Object.freeze({
+        id: 'cisco-ccna-srwe',
+        category: 'cisco',
+        badge: 'CISCO · CREDLY',
+        title: 'CCNA: Switching, Routing, and Wireless Essentials',
+        issuer: 'Cisco Networking Academy · FPTU HCMC (ID 2302958c-6600-4155-b151-613ef2f666d4)',
+        date: 'Nov 10, 2026',
+        verifyUrl: 'https://www.credly.com/badges/2fd515a7-8320-4faa-aa60-c281b2bda95d',
+        imagePath: './assets/certs/cisco-ccna-srwe.webp',
+        pdfPath: './assets/certs/cisco-ccna-srwe.pdf',
+      }),
+      Object.freeze({
+        id: 'cisco-ccna-itn',
+        category: 'cisco',
+        badge: 'CISCO · CREDLY',
+        title: 'CCNA: Introduction to Networks',
+        issuer: 'Cisco Networking Academy · FPTU HCMC (ID d0fbd4d6-1c05-49a7-9ae7-5292bc8838b1)',
+        date: 'Jul 25, 2026',
+        verifyUrl: 'https://www.credly.com/badges/2d45d3b6-7b75-4d9f-a305-63751066d464',
+        imagePath: './assets/certs/cisco-ccna-itn.webp',
+        pdfPath: './assets/certs/cisco-ccna-itn.pdf',
+      }),
+    ]),
     honors: Object.freeze([
       Object.freeze({
         id: 'fptu-honorable-summer-2026',
@@ -716,7 +751,7 @@ export const PORTFOLIO_DATA = Object.freeze({
  * }>}
  */
 export function getCertificateGalleryItems(data = PORTFOLIO_DATA) {
-  const { honors, coursera, activities } = data.credentials;
+  const { cisco = [], honors, coursera, activities } = data.credentials;
   const activityCerts = activities.map((act) => act.cert).filter(Boolean);
-  return Object.freeze([...honors, ...coursera, ...activityCerts]);
+  return Object.freeze([...cisco, ...honors, ...coursera, ...activityCerts]);
 }
