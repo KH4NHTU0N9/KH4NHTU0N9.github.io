@@ -61,6 +61,9 @@ test('all embedded URLs, case studies, write-ups, and Coursera certs pass valida
       ['reportUrl', cs.reportUrl],
       ['demoUrl', cs.demoUrl],
       ['slidesUrl', cs.slidesUrl],
+      ...(Array.isArray(cs.extraLinks)
+        ? cs.extraLinks.map((lnk, idx) => [`extraLinks[${idx}].href`, lnk.href])
+        : []),
     ]) {
       if (val !== null) {
         assert.equal(isSafeExternalUrl(val, { allowRelativeAsset: true }), true, `${cs.id}.${field}`);
