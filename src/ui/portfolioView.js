@@ -1,7 +1,7 @@
-import { createEl, createSafeLink, isSafeExternalUrl } from '../utils/security.js?v=pf37';
-import { PORTFOLIO_DATA, getCertificateGalleryItems } from '../data/portfolioData.js?v=pf37';
-import { renderCvSheet } from './cvView.js?v=pf37';
-import { ScrollRevealEngine } from './motionEngine.js?v=pf37';
+import { createEl, createSafeLink, isSafeExternalUrl } from '../utils/security.js?v=pf38';
+import { PORTFOLIO_DATA, getCertificateGalleryItems } from '../data/portfolioData.js?v=pf38';
+import { renderCvSheet } from './cvView.js?v=pf38';
+import { ScrollRevealEngine } from './motionEngine.js?v=pf38';
 
 const CASE_CATEGORIES = [
   { id: 'all', label: 'All (6)' },

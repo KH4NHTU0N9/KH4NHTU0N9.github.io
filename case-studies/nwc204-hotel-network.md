@@ -12,7 +12,7 @@ Engineered segmented multi-branch network infrastructure and 20+ Packet Tracer s
 **Tools & Stack:** Cisco IOS, Packet Tracer, VLSM, Inter-VLAN L3, DHCP Snooping, RADIUS/TACACS+, SSH
 
 ## Technical Execution & Verified Results
-- Allocated VLSM blocks across HQ (Guest /23, Staff /24, Server Farm /27) and Branch over 10.0.0.0/30 WAN, deploying DHCPv4/v6, DNS, HTTP/HTTPS, FTP, Email, NTP, AAA-RADIUS, and SSH.
+- Allocated VLSM blocks across HQ (Guest /23, Staff /24, Server Farm /27) and Branch over 10.0.0.0/30 WAN, deploying DHCPv4, SLAAC/static IPv6, DNS, HTTP/HTTPS, FTP, Email, NTP, AAA-RADIUS, SSH, and Extended ACL (`ISOLATE_GUEST`).
 - Hardened Layer 2 switches in NWC303 labs: dedicated Management/Native/BlackHole VLANs, sticky Port Security, DHCP Snooping trust boundaries, Rapid PVST PortFast & BPDU Guard.
 - Configured enterprise Wireless LAN Controller (WLC) with WPA2-Enterprise RADIUS authentication plus Syslog, NTP, and local/server-based TACACS+ VTY access.
 
