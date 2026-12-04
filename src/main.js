@@ -1,14 +1,10 @@
-import { PORTFOLIO_DATA } from './data/portfolioData.js?v=pf33';
-import { PortfolioView } from './ui/portfolioView.js?v=pf33';
-import { renderCvSheet } from './ui/cvView.js?v=pf33';
-import {
-  initThemeToggle,
-  bindTopNavScrollSpy,
-  initPointerInteractions,
-} from './ui/motionEngine.js?v=pf33';
+import { PORTFOLIO_DATA } from './data/portfolioData.js?v=pf35';
+import { PortfolioView } from './ui/portfolioView.js?v=pf35';
+import { renderCvSheet } from './ui/cvView.js?v=pf35';
+import { initThemeToggle, bindTopNavScrollSpy } from './ui/motionEngine.js?v=pf35';
 
 /**
- * Sets up mobile top-bar navigation dropdown drawer with close-on-click behavior.
+ * Sets up mobile navigation menu toggle with Escape and outside dismissal.
  */
 function bindMobileNavDrawer() {
   const btn = document.getElementById('mobile-nav-btn');
@@ -57,7 +53,7 @@ function boot() {
   );
 
   const view = new PortfolioView({
-    heroRoot: document.getElementById('hero'),
+    aboutRoot: document.getElementById('about'),
     projectsRoot: document.getElementById('projects'),
     writeupsRoot: document.getElementById('writeups'),
     credsRoot: document.getElementById('credentials'),
@@ -72,7 +68,6 @@ function boot() {
 
   bindMobileNavDrawer();
   bindTopNavScrollSpy();
-  initPointerInteractions();
 }
 
 boot();
