@@ -4,10 +4,9 @@ Personal Information Security & SOC Analyst portfolio (`https://kh4nhtu0n9.githu
 
 ## Key Features
 
-- **Interactive SOC Workbench (`index.html`):**
-  - **Sidebar + `⌘K` Command Palette:** Persistent collapsible sidebar (`Home`, `SOC Quick Tools`, `Recent & Favorites`, Dossier Sections) and keyboard-driven `⌘K` search across tools, case studies, write-ups, and CV.
-  - **Universal Browser-Local Triage Dropzone:** Drag & drop any file or paste logs/IOCs (`100%` local, zero uploads) to compute Web Crypto `SHA-256`, detect magic bytes, extract & defang IOCs, and measure Shannon entropy.
-  - **Quick Actions SOC Mini-Tools (`6` Interactive Tools):** IOC Extractor & Defanger, DNS Tunneling Entropy Analyzer (`IAO202` thresholds), C2 Beacon `CV` Calculator, Cyber Decoder (`Base64`/`Hex`/`ROT13`/`XOR`), Magic Bytes & Hash Inspector, and DFIR/TShark Command Builder — with `localStorage`-backed `★` Favorites pinning and Recent history.
+- **SOC Analyst Portfolio (`index.html`):**
+  - **Sidebar + `⌘K` Command Palette:** Persistent collapsible sidebar (`Overview`, `Case Studies`, `CTF Write-ups`, `Network Labs`, `Skills Matrix`, `Certs & Honors`) and keyboard-driven `⌘K` search across the full portfolio and CV.
+  - **Overview & Verified Dossier Quick-Jump:** Clean portfolio hero highlighting FPTU Information Assurance (`GPA 8.57`, `88` CyLab solves, `25+` write-ups, `20+` Packet Tracer labs) alongside a 2-column quick-jump dossier grid.
   - **Case Studies (`01`), CTF Write-ups (`02`), NWC303 Labs (`03`), Skills & Credentials (`04`–`05`):** Filterable cards with interactive evidence & walkthrough modals.
 - **Standalone & Modal 1-Page A4 CV (`cv.html`):**
   - Rendered from the same single source of truth (`src/data/portfolioData.js` + `src/ui/cvView.js`).

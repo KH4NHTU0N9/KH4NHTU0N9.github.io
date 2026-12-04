@@ -46,11 +46,6 @@ test('all embedded URLs, case studies, write-ups, and Coursera certs pass valida
     assert.ok(wu.steps.length >= 3, wu.id);
     assert.ok(wu.takeaway.length > 20, wu.id);
   }
-
-  assert.equal(PORTFOLIO_DATA.socTools.length, 6);
-  for (const tool of PORTFOLIO_DATA.socTools) {
-    assert.ok(tool.name.length > 5 && tool.description.length > 15, tool.id);
-  }
 });
 
 test('buildCvHeaderLinks omits empty LinkedIn and includes it when set to a valid https URL', () => {

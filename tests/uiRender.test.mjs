@@ -22,7 +22,6 @@ test('no innerHTML assignment exists in src modules', () => {
   const srcFiles = [
     'src/main.js',
     'src/utils/security.js',
-    'src/utils/socTools.js',
     'src/data/portfolioData.js',
     'src/ui/cvView.js',
     'src/ui/portfolioView.js',
