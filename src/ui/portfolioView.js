@@ -1,7 +1,7 @@
-import { createEl, createSafeLink, isSafeExternalUrl } from '../utils/security.js?v=pf36';
-import { PORTFOLIO_DATA, getCertificateGalleryItems } from '../data/portfolioData.js?v=pf36';
-import { renderCvSheet } from './cvView.js?v=pf36';
-import { ScrollRevealEngine } from './motionEngine.js?v=pf36';
+import { createEl, createSafeLink, isSafeExternalUrl } from '../utils/security.js?v=pf37';
+import { PORTFOLIO_DATA, getCertificateGalleryItems } from '../data/portfolioData.js?v=pf37';
+import { renderCvSheet } from './cvView.js?v=pf37';
+import { ScrollRevealEngine } from './motionEngine.js?v=pf37';
 
 const CASE_CATEGORIES = [
   { id: 'all', label: 'All (6)' },
@@ -71,6 +71,7 @@ function appendCaseArtifactLinks(container, cs, modalMode = false) {
     { href: cs.reportUrl, label: cs.reportLabel || 'Report ↗' },
     { href: cs.demoUrl, label: cs.demoLabel || 'Demo ↗' },
     { href: cs.slidesUrl, label: cs.slidesLabel || 'Slides ↗' },
+    ...(Array.isArray(cs.extraLinks) ? cs.extraLinks : []),
     { href: cs.repoUrl, label: modalMode ? 'Open GitHub Repository ↗' : 'GitHub ↗' },
   ];
 

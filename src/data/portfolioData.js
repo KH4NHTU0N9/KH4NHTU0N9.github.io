@@ -83,9 +83,10 @@ export const PORTFOLIO_DATA = Object.freeze({
       reportUrl: './assets/reports/iao202-final-report-group07.pdf',
       reportLabel: 'Final Report PDF ↗',
       demoUrl: 'https://drive.google.com/drive/folders/1y0F0BEV9a5akRi9MuvRkCgfRTLdUUtW2',
-      demoLabel: 'PCAP Evidence (Drive) ↗',
+      demoLabel: 'Evidence & PCAPs (Drive) ↗',
       slidesUrl: null,
       slidesLabel: null,
+      extraLinks: Object.freeze([]),
       cvFormula: {
         context:
           'Simulated iodine DNS tunneling & HTTP beaconing across Ubuntu 24.04 VMs (UTM + Tailscale) using tcpdump, tshark, Python, Cisco Umbrella 1M baseline & MITRE ATT&CK.',
@@ -124,6 +125,7 @@ export const PORTFOLIO_DATA = Object.freeze({
       demoLabel: 'Video Demo ↗',
       slidesUrl: null,
       slidesLabel: null,
+      extraLinks: Object.freeze([]),
       cvFormula: {
         context:
           'Built automated CentOS 10 daemon recovery & log triage pipeline using GNU Bash, systemd timers, journalctl, Python (Flask), Groq Llama 3.1 & Gmail SMTP.',
@@ -156,12 +158,18 @@ export const PORTFOLIO_DATA = Object.freeze({
       timeframe: 'Jul 2026',
       role: 'Firmware Architect & Security Auditor',
       repoUrl: 'https://github.com/KH4NHTU0N9/RLT8720dn-MULTI-ATTACK-TOOLS-FOR-WIFI-AND-BLUETOOTH',
-      reportUrl: 'https://github.com/KH4NHTU0N9/RLT8720dn-MULTI-ATTACK-TOOLS-FOR-WIFI-AND-BLUETOOTH/blob/main/SECURITY_AUDIT.md',
-      reportLabel: 'Security Audit Report ↗',
+      reportUrl: './assets/reports/rtl8720dn-security-audit.pdf',
+      reportLabel: 'Security Audit PDF ↗',
       demoUrl: null,
       demoLabel: null,
       slidesUrl: null,
       slidesLabel: null,
+      extraLinks: Object.freeze([
+        Object.freeze({
+          href: 'https://github.com/KH4NHTU0N9/RLT8720dn-MULTI-ATTACK-TOOLS-FOR-WIFI-AND-BLUETOOTH/blob/main/SECURITY_AUDIT.md',
+          label: 'Audit Markdown ↗',
+        }),
+      ]),
       cvFormula: {
         context:
           'Audited and modularized dual-band Wi-Fi 2.4/5GHz & BLE firmware for RTL8720DN (~250 KB FreeRTOS heap) using C/C++17, AmebaD SDK, LwIP, ASan & UBSan.',
@@ -195,11 +203,21 @@ export const PORTFOLIO_DATA = Object.freeze({
       role: 'Team Lead (NWC204) & Sole Lab Implementer (NWC303)',
       repoUrl: 'https://github.com/KH4NHTU0N9/FU_NWC202-PROJECT-HOTEL-NETWORK-SYSTEM-DESIGN',
       reportUrl: './assets/reports/nwc204-hotel-networking-report.pdf',
-      reportLabel: 'Report PDF ↗',
-      demoUrl: 'https://github.com/KH4NHTU0N9/FU_NWC202-PROJECT-HOTEL-NETWORK-SYSTEM-DESIGN/blob/main/NWC204-IA2002-GROUP1-HOTEL_NETWORKING.pkt',
-      demoLabel: 'Packet Tracer (.pkt) ↗',
+      reportLabel: 'NWC204 Report PDF ↗',
+      demoUrl: 'https://drive.google.com/drive/folders/1VimWoFuWLUwkKzHy1K4hq7xDvWN_jcQB?usp=sharing',
+      demoLabel: 'NWC303 Video Demos (Drive) ↗',
       slidesUrl: null,
       slidesLabel: null,
+      extraLinks: Object.freeze([
+        Object.freeze({
+          href: './assets/reports/nwc303-srwe-module10-report.pdf',
+          label: 'NWC303 Report PDF ↗',
+        }),
+        Object.freeze({
+          href: 'https://github.com/KH4NHTU0N9/FU_NWC202-PROJECT-HOTEL-NETWORK-SYSTEM-DESIGN/blob/main/NWC204-IA2002-GROUP1-HOTEL_NETWORKING.pkt',
+          label: 'NWC204 Topology (.pkt) ↗',
+        }),
+      ]),
       cvFormula: {
         context:
           'Engineered segmented multi-branch network infrastructure and 20+ Packet Tracer security labs using Cisco IOS, VLSM, Inter-VLAN L3, RADIUS/TACACS+ & SSH.',
@@ -236,6 +254,7 @@ export const PORTFOLIO_DATA = Object.freeze({
       demoLabel: 'Video Demo ↗',
       slidesUrl: 'https://canva.link/r19h4ob92zx0zlx',
       slidesLabel: 'Slides ↗',
+      extraLinks: Object.freeze([]),
       cvFormula: {
         context:
           'Hazardous fire/gas leaks require aerial sensing without risking human exposure or allowing IoT telemetry stalls to destabilize the flight controller.',
@@ -266,12 +285,13 @@ export const PORTFOLIO_DATA = Object.freeze({
       timeframe: 'Jul 2026',
       role: 'Full-Stack & Security Engineer',
       repoUrl: 'https://github.com/KH4NHTU0N9/TOOL-LINK-SHORTEN-WEBSITE',
-      reportUrl: null,
-      reportLabel: null,
-      demoUrl: null,
-      demoLabel: null,
+      reportUrl: 'https://github.com/KH4NHTU0N9/TOOL-LINK-SHORTEN-WEBSITE/blob/main/README.md',
+      reportLabel: 'Architecture Docs ↗',
+      demoUrl: 'https://github.com/KH4NHTU0N9/TOOL-LINK-SHORTEN-WEBSITE/blob/main/test_api.js',
+      demoLabel: 'API Security Tests ↗',
       slidesUrl: null,
       slidesLabel: null,
+      extraLinks: Object.freeze([]),
       cvFormula: {
         context:
           'Public URL shorteners face automated enumeration, open-redirect/XSS payloads, and burst traffic abuse unless enforced at the cache and validation layers.',
