@@ -1,5 +1,5 @@
-import { createEl, createSafeLink, isSafeExternalUrl } from '../utils/security.js?v=pf35';
-import { PORTFOLIO_DATA } from '../data/portfolioData.js?v=pf35';
+import { createEl, createSafeLink, isSafeExternalUrl } from '../utils/security.js?v=pf36';
+import { PORTFOLIO_DATA } from '../data/portfolioData.js?v=pf36';
 
 /**
  * Builds the ordered list of clickable contact/profile links for the A4 CV header.
@@ -105,6 +105,14 @@ export function renderCvSheet(rootEl, data = PORTFOLIO_DATA) {
     if (proj.repoUrl && isSafeExternalUrl(proj.repoUrl)) {
       leftTitle.appendChild(createEl('span', 'cv-head__sep', '·'));
       leftTitle.appendChild(createSafeLink(proj.repoUrl, 'cv-inline-link', 'GitHub ↗'));
+    } else if (proj.reportUrl && isSafeExternalUrl(proj.reportUrl, { allowRelativeAsset: true })) {
+      leftTitle.appendChild(createEl('span', 'cv-head__sep', '·'));
+      leftTitle.appendChild(
+        createSafeLink(proj.reportUrl, 'cv-inline-link', 'Report ↗', {
+          allowRelativeAsset: true,
+          openInNewTab: true,
+        }),
+      );
     }
     projHead.appendChild(leftTitle);
     projHead.appendChild(createEl('span', 'cv-proj__meta', `${proj.cvRole || proj.role} | ${proj.timeframe}`));

@@ -1,7 +1,7 @@
-import { createEl, createSafeLink, isSafeExternalUrl } from '../utils/security.js?v=pf35';
-import { PORTFOLIO_DATA, getCertificateGalleryItems } from '../data/portfolioData.js?v=pf35';
-import { renderCvSheet } from './cvView.js?v=pf35';
-import { ScrollRevealEngine } from './motionEngine.js?v=pf35';
+import { createEl, createSafeLink, isSafeExternalUrl } from '../utils/security.js?v=pf36';
+import { PORTFOLIO_DATA, getCertificateGalleryItems } from '../data/portfolioData.js?v=pf36';
+import { renderCvSheet } from './cvView.js?v=pf36';
+import { ScrollRevealEngine } from './motionEngine.js?v=pf36';
 
 const CASE_CATEGORIES = [
   { id: 'all', label: 'All (6)' },
@@ -57,6 +57,39 @@ const MILESTONES = Object.freeze([
     linkLabel: 'GitHub ↗',
   },
 ]);
+
+/**
+ * Appends validated report, demo, slide, and repository links for a case study.
+ *
+ * @param {HTMLElement} container
+ * @param {object} cs
+ * @param {boolean} [modalMode]
+ * @returns {number} Number of links rendered.
+ */
+function appendCaseArtifactLinks(container, cs, modalMode = false) {
+  const candidates = [
+    { href: cs.reportUrl, label: cs.reportLabel || 'Report ↗' },
+    { href: cs.demoUrl, label: cs.demoLabel || 'Demo ↗' },
+    { href: cs.slidesUrl, label: cs.slidesLabel || 'Slides ↗' },
+    { href: cs.repoUrl, label: modalMode ? 'Open GitHub Repository ↗' : 'GitHub ↗' },
+  ];
+
+  let rendered = 0;
+  for (const item of candidates) {
+    if (!item.href || !isSafeExternalUrl(item.href, { allowRelativeAsset: true })) {
+      continue;
+    }
+    const cls = modalMode ? (rendered === 0 ? 'al-pill al-pill--primary' : 'al-pill') : 'al-tag-btn';
+    container.appendChild(
+      createSafeLink(item.href, cls, item.label, {
+        allowRelativeAsset: true,
+        openInNewTab: true,
+      }),
+    );
+    rendered += 1;
+  }
+  return rendered;
+}
 
 /**
  * Minimalist academic one-page portfolio controller modeled after al-folio simplicity.
@@ -385,9 +418,7 @@ export class PortfolioView {
       absBtn.addEventListener('click', () => this.openCaseDetailModal(cs, absBtn));
       links.appendChild(absBtn);
 
-      if (cs.repoUrl && isSafeExternalUrl(cs.repoUrl)) {
-        links.appendChild(createSafeLink(cs.repoUrl, 'al-tag-btn', 'GitHub ↗'));
-      }
+      appendCaseArtifactLinks(links, cs, false);
       for (const tag of cs.mitreTags.slice(0, 4)) {
         links.appendChild(createEl('span', 'muted-tag', tag));
       }
@@ -871,9 +902,10 @@ export class PortfolioView {
     }
 
     dialog.append(head, body);
-    if (cs.repoUrl && isSafeExternalUrl(cs.repoUrl)) {
+    const actionRow = createEl('div', 'bib-row__links');
+    if (appendCaseArtifactLinks(actionRow, cs, true) > 0) {
       const foot = createEl('div', 'modal-foot');
-      foot.appendChild(createSafeLink(cs.repoUrl, 'al-pill al-pill--primary', 'Open GitHub Repository ↗'));
+      foot.append(createEl('span', 'muted-meta', 'Esc or click outside to close'), actionRow);
       dialog.appendChild(foot);
     }
     root.append(backdrop, dialog);
