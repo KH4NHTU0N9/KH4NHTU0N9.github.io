@@ -36,3 +36,4 @@ python3 -m http.server 8080
 - `writeups/`: 12 structured DFIR, Network, Steganography, and Web CTF write-ups (`WU-01`..`WU-12`).
 - `labs/`: [NWC303 Cisco Packet Tracer Lab Matrix](labs/nwc303-network-security-labs.md).
 - `assets/certs/`: Verified Cisco Networking Academy (`CyberOps Associate`, `2× CCNA`), FPTU Honorable Student merit certificates, Coursera certificates (PDF + WebP previews), and FIA Club participation certificate.
+- `assets/reports/`: Attached PDF project reports (`IAO202` DNS Tunneling/HTTP C2 Final Report, `OSG203` Topic 12 AI Service Monitor Report, `NWC204` Hotel Networking Topology Report, `IOT102` IEEE UAV Environmental Monitoring Report).

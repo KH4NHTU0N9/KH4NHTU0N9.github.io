@@ -18,7 +18,9 @@ test('isSafeExternalUrl enforces strict protocol allowlist', () => {
   assert.equal(isSafeExternalUrl('./cv.html', { allowRelativeHtml: true }), true);
   assert.equal(isSafeExternalUrl('../etc/passwd', { allowRelativeHtml: true }), false);
   assert.equal(isSafeExternalUrl('./assets/certs/fptu-honorable-summer-2026.webp', { allowRelativeAsset: true }), true);
+  assert.equal(isSafeExternalUrl('./assets/reports/iao202-final-report-group07.pdf', { allowRelativeAsset: true }), true);
   assert.equal(isSafeExternalUrl('./assets/certs/../secret.pdf', { allowRelativeAsset: true }), false);
+  assert.equal(isSafeExternalUrl('./assets/reports/../secret.pdf', { allowRelativeAsset: true }), false);
 });
 
 test('all embedded URLs, case studies, write-ups, and Coursera certs pass validation', () => {
@@ -54,6 +56,18 @@ test('all embedded URLs, case studies, write-ups, and Coursera certs pass valida
     assert.ok(cs.cvFormula.result.length > 30, cs.id);
     if (cs.repoUrl !== null) {
       assert.equal(isSafeExternalUrl(cs.repoUrl), true, cs.id);
+    }
+    for (const [field, val] of [
+      ['reportUrl', cs.reportUrl],
+      ['demoUrl', cs.demoUrl],
+      ['slidesUrl', cs.slidesUrl],
+    ]) {
+      if (val !== null) {
+        assert.equal(isSafeExternalUrl(val, { allowRelativeAsset: true }), true, `${cs.id}.${field}`);
+        if (val.startsWith('./')) {
+          assert.equal(fs.existsSync(path.join(ROOT, val)), true, `Missing local artifact for ${cs.id}.${field}: ${val}`);
+        }
+      }
     }
   }
 
