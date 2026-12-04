@@ -1,6 +1,7 @@
-import { createEl, createSafeLink, isSafeExternalUrl } from '../utils/security.js?v=pf28';
-import { PORTFOLIO_DATA, getCertificateGalleryItems } from '../data/portfolioData.js?v=pf28';
-import { renderCvSheet } from './cvView.js?v=pf28';
+import { createEl, createSafeLink, isSafeExternalUrl } from '../utils/security.js?v=pf32';
+import { PORTFOLIO_DATA, getCertificateGalleryItems } from '../data/portfolioData.js?v=pf32';
+import { renderCvSheet } from './cvView.js?v=pf32';
+import { ScrollRevealEngine, initHeroRoleCycle } from './motionEngine.js?v=pf32';
 
 const CASE_CATEGORIES = [
   { id: 'all', label: 'All (6)' },
@@ -23,23 +24,61 @@ const CERT_CATEGORIES = [
   { id: 'honor', label: 'FPTU Honors & Club (3)' },
 ];
 
+const HERO_ROLES = Object.freeze([
+  'SOC Analyst Intern',
+  'Digital Forensics & DFIR',
+  'PCAP & Log Hunting',
+  'Network Security & Hardening',
+]);
+
+const MARQUEE_TOOLS = Object.freeze([
+  'Wireshark',
+  'tshark',
+  'tcpdump',
+  'The Sleuth Kit',
+  'Autopsy',
+  'dislocker',
+  'Windows EVTX',
+  'MITRE ATT&CK',
+  'systemd & journalctl',
+  'Cisco IOS Security',
+  'WPA2-Enterprise / RADIUS',
+  'Python',
+  'C / C++17 (ASan)',
+  'GNU Bash',
+  'CyberChef',
+  'Docker',
+]);
+
 /**
- * Pure SOC Analyst Portfolio controller.
- * Renders the sidebar, hero overview, filterable case studies, searchable CTF write-ups,
- * NWC303 network labs, skills matrix, credentials, Cmd+K palette, and 1-page A4 CV modal.
+ * Creates a reusable section header block with numbered eyebrow, title, and lead copy.
+ */
+function createSectionHeader(eyebrow, title, subtitle = null) {
+  const head = createEl('div', 'sec-head');
+  const left = createEl('div', 'sec-head__copy');
+  left.setAttribute('data-reveal', '');
+  left.append(
+    createEl('span', 'eyebrow', eyebrow),
+    createEl('h2', 'sec-title', title),
+  );
+  if (subtitle) {
+    left.appendChild(createEl('p', 'sec-sub', subtitle));
+  }
+  head.appendChild(left);
+  return head;
+}
+
+/**
+ * One-page Interactive SOC Analyst Portfolio controller.
  */
 export class PortfolioView {
   /**
    * @param {{
-   *   shellRoot: HTMLElement | null,
-   *   sidebarRoot: HTMLElement | null,
-   *   sidebarBackdrop: HTMLElement | null,
    *   heroRoot: HTMLElement | null,
-   *   casesRoot: HTMLElement | null,
+   *   projectsRoot: HTMLElement | null,
    *   writeupsRoot: HTMLElement | null,
-   *   labsRoot: HTMLElement | null,
-   *   skillsRoot: HTMLElement | null,
    *   credsRoot: HTMLElement | null,
+   *   contactRoot: HTMLElement | null,
    *   cmdModalRoot: HTMLElement | null,
    *   detailModalRoot: HTMLElement | null,
    *   cvModalRoot: HTMLElement | null,
@@ -49,6 +88,7 @@ export class PortfolioView {
   constructor(roots, data = PORTFOLIO_DATA) {
     this.roots = roots;
     this.data = data;
+    this.revealEngine = new ScrollRevealEngine();
 
     this.activeCaseCat = 'all';
     this.activeWuCat = 'all';
@@ -64,20 +104,19 @@ export class PortfolioView {
     this.certGridEl = null;
     this.certFilterButtons = new Map();
 
-    this.renderSidebar();
     this.renderHero();
-    this.renderCaseStudiesSection();
+    this.renderProjectsSection();
     this.renderWriteupsSection();
-    this.renderLabsSection();
-    this.renderSkillsSection();
     this.renderCredentialsSection();
+    this.renderContactSection();
     this.initCvModalShell();
     this.bindKeyboardShortcuts();
+
+    this.revealEngine.observeSubtree(document);
   }
 
   /**
-   * Builds a unified searchable index for the Cmd+K Command Palette.
-   * @returns {Array<{ id: string, title: string, kind: string, action: () => void }>}
+   * Builds unified Cmd+K search index across projects, labs, write-ups, and certs.
    */
   buildSearchIndex() {
     const entries = [];
@@ -97,32 +136,6 @@ export class PortfolioView {
         action: () => this.openWriteupModal(wu, document.body),
       });
     }
-    entries.push(
-      {
-        id: 'network-labs',
-        title: 'NWC303 Hands-On Network Security Labs (20+ Packet Tracer)',
-        kind: 'LABS',
-        action: () => document.getElementById('network-labs')?.scrollIntoView({ behavior: 'smooth' }),
-      },
-      {
-        id: 'skills-matrix',
-        title: 'Technical Skills Matrix (DFIR, Cisco, Linux, Python/C++)',
-        kind: 'SKILLS',
-        action: () => document.getElementById('skills-matrix')?.scrollIntoView({ behavior: 'smooth' }),
-      },
-      {
-        id: 'credentials',
-        title: 'Education, GPA 8.57, Coursera Certificates & Clubs',
-        kind: 'CREDENTIALS',
-        action: () => document.getElementById('credentials')?.scrollIntoView({ behavior: 'smooth' }),
-      },
-      {
-        id: 'cv-a4',
-        title: 'Open 1-Page A4 CV / Printable Resume',
-        kind: 'RESUME',
-        action: () => this.openCvModal(document.body),
-      },
-    );
     for (const cert of getCertificateGalleryItems(this.data)) {
       entries.push({
         id: cert.id,
@@ -131,6 +144,32 @@ export class PortfolioView {
         action: () => this.openCertificateModal(cert, document.body),
       });
     }
+    entries.push(
+      {
+        id: 'network-labs',
+        title: 'NWC303 Cisco Packet Tracer Security Labs (20+ Topologies)',
+        kind: 'LABS',
+        action: () => document.getElementById('nwc-labs-block')?.scrollIntoView({ behavior: 'smooth' }),
+      },
+      {
+        id: 'skills-creds',
+        title: 'Technical Stack, Honors & Verified Certificates',
+        kind: 'CREDENTIALS',
+        action: () => document.getElementById('credentials')?.scrollIntoView({ behavior: 'smooth' }),
+      },
+      {
+        id: 'contact',
+        title: 'Contact & Internship Availability (HCMC)',
+        kind: 'CONTACT',
+        action: () => document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' }),
+      },
+      {
+        id: 'cv-a4',
+        title: 'Open 1-Page A4 CV / Printable Resume',
+        kind: 'RESUME',
+        action: () => this.openCvModal(document.body),
+      },
+    );
     return entries;
   }
 
@@ -149,134 +188,9 @@ export class PortfolioView {
           this.closeDetailModal();
         } else if (this.roots.cvModalRoot && !this.roots.cvModalRoot.hidden) {
           this.closeCvModal();
-        } else {
-          this.closeMobileSidebar();
         }
       }
     });
-  }
-
-  openMobileSidebar() {
-    this.roots.sidebarRoot?.classList.add('is-open');
-    if (this.roots.sidebarBackdrop) {
-      this.roots.sidebarBackdrop.hidden = false;
-    }
-  }
-
-  closeMobileSidebar() {
-    this.roots.sidebarRoot?.classList.remove('is-open');
-    if (this.roots.sidebarBackdrop) {
-      this.roots.sidebarBackdrop.hidden = true;
-    }
-  }
-
-  renderSidebar() {
-    const sb = this.roots.sidebarRoot;
-    if (!sb) {
-      return;
-    }
-    sb.textContent = '';
-
-    const { profile } = this.data;
-
-    // Brand row
-    const brandRow = createEl('div', 'sb-brand-row');
-    const brandLink = createEl('a', 'sb-brand');
-    brandLink.href = '#hero-section';
-    const logoGrid = createEl('span', 'sb-logo-grid');
-    logoGrid.setAttribute('aria-hidden', 'true');
-    for (let i = 0; i < 4; i += 1) {
-      logoGrid.appendChild(createEl('span'));
-    }
-    brandLink.append(logoGrid, createEl('span', '', profile.handle));
-
-    const collapseBtn = createEl('button', 'wb-icon-btn', '|<');
-    collapseBtn.type = 'button';
-    collapseBtn.title = 'Toggle sidebar';
-    collapseBtn.addEventListener('click', () => {
-      if (window.innerWidth <= 900) {
-        this.closeMobileSidebar();
-      } else {
-        this.roots.shellRoot?.classList.toggle('is-sidebar-collapsed');
-      }
-    });
-    brandRow.append(brandLink, collapseBtn);
-    sb.appendChild(brandRow);
-
-    // Search trigger
-    const searchBtn = createEl('button', 'sb-search-trigger');
-    searchBtn.type = 'button';
-    const leftText = createEl('span', '', 'Search portfolio');
-    const kbdWrap = createEl('span', 'sb-search-trigger__keys');
-    kbdWrap.append(createEl('kbd', '', '⌘'), createEl('kbd', '', 'K'));
-    searchBtn.append(leftText, kbdWrap);
-    searchBtn.addEventListener('click', () => {
-      this.closeMobileSidebar();
-      this.openCommandPalette();
-    });
-    sb.appendChild(searchBtn);
-
-    // Overview link
-    const topNav = createEl('nav', 'sb-nav-group');
-    topNav.setAttribute('aria-label', 'Overview navigation');
-    const homeLink = createEl('a', 'sb-link is-active');
-    homeLink.href = '#hero-section';
-    const homeLeft = createEl('span', 'sb-link__left');
-    homeLeft.append(createEl('span', 'sb-badge-icon tone-amber', 'OV'), createEl('span', '', 'Overview'));
-    homeLink.appendChild(homeLeft);
-    homeLink.addEventListener('click', () => this.closeMobileSidebar());
-    topNav.appendChild(homeLink);
-    sb.appendChild(topNav);
-
-    // Portfolio Sections Tree
-    const catNav = createEl('nav', 'sb-nav-group');
-    catNav.setAttribute('aria-label', 'Portfolio sections');
-    catNav.appendChild(createEl('span', 'sb-section-label', 'PORTFOLIO SECTIONS'));
-    const categories = [
-      { href: '#case-studies', label: 'Case Studies', code: 'CS', tone: 'tone-blue', count: `${this.data.caseStudies.length} >` },
-      { href: '#ctf-writeups', label: 'CTF Write-ups', code: 'WU', tone: 'tone-emerald', count: `${this.data.writeups.length} >` },
-      { href: '#network-labs', label: 'Network Labs', code: 'NW', tone: 'tone-teal', count: '20+ >' },
-      { href: '#skills-matrix', label: 'Skills Matrix', code: 'SK', tone: 'tone-indigo', count: `${this.data.skillGroups.length} >` },
-      { href: '#credentials', label: 'Certs & Honors', code: 'CR', tone: 'tone-coral', count: '8 >' },
-    ];
-    for (const cat of categories) {
-      const a = createEl('a', 'sb-link');
-      a.href = cat.href;
-      const left = createEl('span', 'sb-link__left');
-      left.append(createEl('span', `sb-badge-icon ${cat.tone}`, cat.code), createEl('span', '', cat.label));
-      a.append(left, createEl('span', 'sb-link__right', cat.count));
-      a.addEventListener('click', () => this.closeMobileSidebar());
-      catNav.appendChild(a);
-    }
-    sb.appendChild(catNav);
-
-    // Bottom Actions
-    const foot = createEl('div', 'sb-footer');
-    const cvCta = createEl('button', 'sb-cta-cv');
-    cvCta.type = 'button';
-    cvCta.append(createEl('span', '', 'View 1-Page A4 CV'), createEl('span', '', 'A4 →'));
-    cvCta.addEventListener('click', () => {
-      this.closeMobileSidebar();
-      this.openCvModal(cvCta);
-    });
-    foot.appendChild(cvCta);
-
-    const extProfiles = [
-      { label: 'GitHub', href: profile.links.github },
-      { label: 'CyLab (88)', href: profile.links.cylab },
-      { label: 'TryHackMe', href: profile.links.tryhackme },
-      { label: 'Email', href: `mailto:${profile.email}`, allowMailto: true },
-    ];
-    if (isSafeExternalUrl(profile.links.linkedin)) {
-      extProfiles.splice(1, 0, { label: 'LinkedIn', href: profile.links.linkedin });
-    }
-    for (const p of extProfiles) {
-      const lnk = createSafeLink(p.href, 'sb-link', '', { allowMailto: Boolean(p.allowMailto) });
-      const left = createEl('span', 'sb-link__left', p.label);
-      lnk.append(left, createEl('span', 'sb-link__right', '↗'));
-      foot.appendChild(lnk);
-    }
-    sb.appendChild(foot);
   }
 
   renderHero() {
@@ -287,128 +201,93 @@ export class PortfolioView {
     root.textContent = '';
 
     const { profile } = this.data;
-    const grid = createEl('div', 'hero-workbench-grid');
+    const container = createEl('div', 'container hero-inner');
 
-    // LEFT COLUMN: Pure Portfolio Identity
-    const left = createEl('div', 'hero-left');
-
-    const badges = createEl('div', 'hero-badges');
-    badges.append(
-      createEl('span', 'pill-dark', `● ${profile.handle} · ${profile.studentId}`),
-      createEl('span', 'pill-gold', `GPA ${profile.gpa} · 2× HONORABLE`),
+    const pill = createEl('div', 'status-pill hero-reveal-item');
+    pill.style.setProperty('--reveal-delay', '0ms');
+    pill.append(
+      createEl('span', 'status-pill__dot', ''),
+      createEl('span', '', `${profile.university.toUpperCase()} · GPA ${profile.gpa.split(' ')[0]}/10 · ${profile.availability.toUpperCase()}`),
     );
-    left.appendChild(badges);
+    container.appendChild(pill);
 
-    const h1 = createEl('h1', 'hero-mega-title');
-    h1.append(
-      document.createTextNode(profile.fullName.toUpperCase()),
-      document.createElement('br'),
-      document.createTextNode('SOC ANALYST '),
-      createEl('span', 'hl-gold', 'PORTFOLIO.'),
+    const h1 = createEl('h1', 'hero-display');
+    const line1 = createEl('span', 'hero-line', 'TRAN KHANH');
+    line1.style.setProperty('--reveal-delay', '70ms');
+    const line2 = createEl('span', 'hero-line');
+    line2.style.setProperty('--reveal-delay', '150ms');
+    line2.append(document.createTextNode('TUONG'), createEl('span', 'accent-dot', '.'));
+    h1.append(line1, line2);
+    container.appendChild(h1);
+
+    const roleRow = createEl('div', 'hero-role-row hero-reveal-item');
+    roleRow.style.setProperty('--reveal-delay', '220ms');
+    const roleCycle = createEl('span', 'role-cycle', HERO_ROLES[0]);
+    roleRow.append(
+      createEl('span', 'hero-role-prefix', 'FOCUS //'),
+      roleCycle,
     );
-    left.appendChild(h1);
+    container.appendChild(roleRow);
+    initHeroRoleCycle(roleCycle, HERO_ROLES);
 
-    left.appendChild(createEl('p', 'hero-sub', profile.careerObjective));
+    const lead = createEl('p', 'hero-lead hero-reveal-item', profile.careerObjective);
+    lead.style.setProperty('--reveal-delay', '280ms');
+    container.appendChild(lead);
 
-    const metaStrip = createEl('div', 'hero-dir-bar');
-    metaStrip.append(
-      createEl('strong', '', 'FPT UNIVERSITY HCMC · INFORMATION ASSURANCE'),
-      createEl('span', 'muted-note', 'TOEFL ITP 517 · 3× MOS · 4× Coursera'),
-    );
-    left.appendChild(metaStrip);
+    const ctaRow = createEl('div', 'hero-cta-row hero-reveal-item');
+    ctaRow.style.setProperty('--reveal-delay', '340ms');
 
-    const btnRow = createEl('div', 'hero-btn-row');
-    const cvBtn = createEl('button', 'nb-btn nb-btn--gold', 'View 1-Page A4 CV');
+    const cvBtn = createEl('button', 'btn btn--accent btn--lg', 'View 1-Page A4 CV');
     cvBtn.type = 'button';
+    cvBtn.setAttribute('data-magnetic', '');
     cvBtn.addEventListener('click', () => this.openCvModal(cvBtn));
 
-    const casesLink = createEl('a', 'nb-btn', 'Case Studies →');
-    casesLink.href = '#case-studies';
+    const workLink = createEl('a', 'btn btn--ghost btn--lg', 'Explore Projects ↓');
+    workLink.href = '#projects';
 
-    const githubLink = createSafeLink(profile.links.github, 'nb-btn', 'GitHub ↗');
-    const emailLink = createSafeLink(`mailto:${profile.email}`, 'nb-btn', 'Contact Me', { allowMailto: true });
-    btnRow.append(cvBtn, casesLink, githubLink, emailLink);
-    left.appendChild(btnRow);
+    const githubLink = createSafeLink(profile.links.github, 'btn btn--outline btn--lg', 'GitHub ↗');
+    ctaRow.append(cvBtn, workLink, githubLink);
+    container.appendChild(ctaRow);
 
-    // 3 KPI Counters
-    const kpis = createEl('div', 'kpi-strip');
-    const kpiItems = [
-      { label: 'CYLAB SOLVES', val: '88' },
-      { label: 'CTF WRITE-UPS', val: '25+' },
-      { label: 'PACKET TRACER LABS', val: '20+' },
+    const kpiGrid = createEl('div', 'hero-stats hero-reveal-item');
+    kpiGrid.style.setProperty('--reveal-delay', '410ms');
+    const stats = [
+      { target: '88', suffix: '', decimals: '0', label: 'CyLab / picoCTF Solves', sub: '43 Easy · 44 Med · 1 Hard' },
+      { target: '25', suffix: '+', decimals: '0', label: 'DFIR & CTF Write-ups', sub: 'PCAP, Disk, RAM & EVTX' },
+      { target: '20', suffix: '+', decimals: '0', label: 'Cisco Packet Tracer Labs', sub: 'L2 Hardening · AAA · WLC' },
+      { target: '8.57', suffix: '', decimals: '2', label: 'FPTU GPA (Out of 10)', sub: '2× Honorable Student' },
     ];
-    for (const k of kpiItems) {
-      const box = createEl('div', 'kpi-box');
-      box.append(createEl('span', 'kpi-box__label', k.label), createEl('strong', 'kpi-box__val', k.val));
-      kpis.appendChild(box);
+    for (const s of stats) {
+      const box = createEl('div', 'hero-stat-box');
+      const val = createEl('strong', 'hero-stat-val', `${s.target}${s.suffix}`);
+      val.setAttribute('data-count-target', s.target);
+      val.setAttribute('data-count-suffix', s.suffix);
+      val.setAttribute('data-count-decimals', s.decimals);
+      box.append(val, createEl('span', 'hero-stat-label', s.label), createEl('span', 'hero-stat-sub', s.sub));
+      kpiGrid.appendChild(box);
     }
-    left.appendChild(kpis);
+    container.appendChild(kpiGrid);
 
-    // RIGHT COLUMN: Dossier Module Grid
-    const right = createEl('div', 'hero-right');
-    const bar = createEl('div', 'hero-dir-bar');
-    bar.append(createEl('strong', '', 'VERIFIED PROOF · QUICK JUMP'), createEl('span', 'muted-note', 'Projects, CTF & Labs'));
-    right.appendChild(bar);
-
-    const dirGrid = createEl('div', 'dir-grid');
-    const tiles = [
-      { title: 'IAO202 PCAP Lab', sub: '222 DNS / 56 Beacons', code: 'PC', tone: 'tone-amber', onClick: () => this.openCaseDetailModal(this.data.caseStudies[0], right) },
-      { title: 'Linux AI Monitor', sub: 'CentOS systemd RCA', code: 'LX', tone: 'tone-emerald', onClick: () => this.openCaseDetailModal(this.data.caseStudies[1], right) },
-      { title: 'RTL8720DN Audit', sub: '12 CWEs · 355 ASan', code: 'RF', tone: 'tone-coral', onClick: () => this.openCaseDetailModal(this.data.caseStudies[2], right) },
-      { title: 'NWC204 & NWC303', sub: '20+ Cisco Security Labs', code: 'NW', tone: 'tone-blue', onClick: () => document.getElementById('network-labs')?.scrollIntoView({ behavior: 'smooth' }) },
-      { title: 'IOT102 UAV (91%)', sub: 'IEEE Paper · 800ms', code: 'UV', tone: 'tone-indigo', onClick: () => this.openCaseDetailModal(this.data.caseStudies[4], right) },
-      { title: 'CyLab Academy', sub: '88 Solved · 9 Paths', code: '88', tone: 'tone-teal', href: profile.links.cylab },
-      { title: 'CTF Write-ups', sub: '12 Deep Walkthroughs', code: 'WU', tone: 'tone-emerald', onClick: () => document.getElementById('ctf-writeups')?.scrollIntoView({ behavior: 'smooth' }) },
-      { title: 'Coursera & Honors', sub: '4 Certs · GPA 8.57', code: 'CR', tone: 'tone-amber', onClick: () => document.getElementById('credentials')?.scrollIntoView({ behavior: 'smooth' }) },
-    ];
-
-    for (const t of tiles) {
-      const tile = t.href ? createSafeLink(t.href, 'dir-tile', '') : createEl('button', 'dir-tile');
-      if (!t.href) {
-        tile.type = 'button';
-        tile.addEventListener('click', t.onClick);
-      }
-      const icon = createEl('span', `icon-sq ${t.tone}`, t.code);
-      const body = createEl('span', 'dir-tile__body');
-      body.append(createEl('span', 'dir-tile__title', t.title), createEl('span', 'dir-tile__sub', t.sub));
-      tile.append(icon, body, createEl('span', 'dir-tile__arrow', '→'));
-      dirGrid.appendChild(tile);
-    }
-    right.appendChild(dirGrid);
-
-    const spotlight = createEl('button', 'spotlight-yellow');
-    spotlight.type = 'button';
-    const spotCopy = createEl('div');
-    spotCopy.append(
-      createEl('span', 'spotlight-yellow__eyebrow', 'AVAILABLE FOR INTERNSHIP'),
-      createEl('h3', 'spotlight-yellow__title', 'SOC ANALYST INTERN · HCMC'),
-      createEl('span', 'spotlight-yellow__sub', 'FPTU InfoSec · View 1-Page A4 CV →'),
-    );
-    spotlight.append(spotCopy, createEl('span', 'dropzone-tag', 'PDF READY'));
-    spotlight.addEventListener('click', () => this.openCvModal(spotlight));
-    right.appendChild(spotlight);
-
-    grid.append(left, right);
-    root.appendChild(grid);
+    root.appendChild(container);
   }
 
-  renderCaseStudiesSection() {
-    const root = this.roots.casesRoot;
+  renderProjectsSection() {
+    const root = this.roots.projectsRoot;
     if (!root) {
       return;
     }
     root.textContent = '';
 
-    const head = createEl('div', 'wb-sec-head');
-    const left = createEl('div');
-    left.append(
-      createEl('span', 'wb-eyebrow', '01 // VERIFIED PROJECTS & CASE STUDIES'),
-      createEl('h2', 'wb-sec-title', 'Security Investigations, Hardening & Systems'),
-      createEl('p', 'wb-sec-sub', 'Context → Tooling & Methodology → Measured Outcomes. Click Inspect Evidence for exact detection rules & metrics.'),
+    const container = createEl('div', 'container sec-stack');
+    const head = createSectionHeader(
+      '01 // SELECTED PROJECTS & HARDENING LABS',
+      'Security Investigations & Systems',
+      'Every project follows strict Problem → Approach → Measured Outcome storytelling with reproducible lab artifacts.',
     );
-    head.appendChild(left);
 
     const filters = createEl('div', 'filter-pills');
+    filters.setAttribute('data-reveal', '');
+    this.caseFilterButtons.clear();
     for (const cat of CASE_CATEGORIES) {
       const btn = createEl('button', 'filter-pill', cat.label);
       btn.type = 'button';
@@ -417,10 +296,50 @@ export class PortfolioView {
       filters.appendChild(btn);
     }
     head.appendChild(filters);
-    root.appendChild(head);
+    container.appendChild(head);
 
     this.caseGridEl = createEl('div', 'cards-grid cards-grid--2');
-    root.appendChild(this.caseGridEl);
+    container.appendChild(this.caseGridEl);
+
+    // Compact Cisco NWC303 Network Hardening Subsection inside #projects
+    const labsWrap = createEl('div', 'labs-panel');
+    labsWrap.id = 'nwc-labs-block';
+    labsWrap.setAttribute('data-reveal', '');
+
+    const labsHead = createEl('div', 'labs-panel__head');
+    const labsLeft = createEl('div');
+    labsLeft.append(
+      createEl('span', 'eyebrow', 'FPTU NWC303 & NWC204 · 20+ PACKET TRACER TOPOLOGIES'),
+      createEl('h3', 'labs-panel__title', 'Cisco Enterprise & Layer 2–3 Security Labs'),
+    );
+    labsHead.append(
+      labsLeft,
+      createEl('span', 'tag tag--accent', 'Hands-On Cisco IOS'),
+    );
+
+    const labsGrid = createEl('div', 'cards-grid cards-grid--2 labs-track-grid');
+    for (const track of this.data.nwcLabs) {
+      const card = createEl('article', 'sub-card');
+      const [rawNum, rawTitle] = track.track.split('//').map((s) => s.trim());
+      const top = createEl('div', 'card-top');
+      top.append(
+        createEl('span', 'tag', rawTitle ? `TRACK ${rawNum}` : 'LAB TRACK'),
+        createEl('span', 'muted-meta', track.count),
+      );
+      card.append(top, createEl('h4', 'sub-card__title', rawTitle || track.track));
+
+      const ul = createEl('ul', 'bullet-list');
+      for (const bullet of track.items) {
+        ul.appendChild(createEl('li', 'bullet-list__item', bullet));
+      }
+      card.appendChild(ul);
+      labsGrid.appendChild(card);
+    }
+
+    labsWrap.append(labsHead, labsGrid);
+    container.appendChild(labsWrap);
+    root.appendChild(container);
+
     this.filterCaseStudies('all');
   }
 
@@ -441,30 +360,45 @@ export class PortfolioView {
         ? this.data.caseStudies
         : this.data.caseStudies.filter((c) => c.category === categoryId);
 
-    for (const cs of items) {
-      const card = createEl('article', 'wb-card');
+    items.forEach((cs, idx) => {
+      const card = createEl('article', 'proj-card');
+      card.setAttribute('data-reveal', '');
+      card.setAttribute('data-tilt', '');
+      card.style.setProperty('--reveal-delay', `${Math.min(idx, 3) * 55}ms`);
 
-      const top = createEl('div', 'wb-card__top');
+      const top = createEl('div', 'card-top');
       top.append(
-        createEl('span', 'mono-tag', `${cs.id} · ${cs.categoryLabel}`),
-        createEl('span', 'muted-note', cs.timeframe),
+        createEl('span', 'tag', `${cs.id} · ${cs.categoryLabel}`),
+        createEl('span', 'muted-meta', cs.timeframe),
       );
 
       card.append(
         top,
-        createEl('h3', 'wb-card__title', cs.title),
-        createEl('p', 'wb-card__sub', `${cs.role} — ${cs.subtitle}`),
-        createEl('p', 'wb-card__body', cs.cvFormula.result),
+        createEl('h3', 'proj-card__title', cs.title),
+        createEl('p', 'proj-card__role', `${cs.role} · ${cs.subtitle}`),
       );
+
+      const story = createEl('dl', 'story-dl');
+      const storyRows = [
+        { k: 'Problem', v: cs.summary },
+        { k: 'Approach', v: cs.cvFormula.tools },
+        { k: 'Outcome', v: cs.cvFormula.result, highlight: true },
+      ];
+      for (const row of storyRows) {
+        const pair = createEl('div', row.highlight ? 'story-row story-row--outcome' : 'story-row');
+        pair.append(createEl('dt', 'story-row__k', row.k), createEl('dd', 'story-row__v', row.v));
+        story.appendChild(pair);
+      }
+      card.appendChild(story);
 
       const tags = createEl('div', 'tag-row');
       for (const tag of cs.mitreTags.slice(0, 5)) {
-        tags.appendChild(createEl('span', 'tech-tag', tag));
+        tags.appendChild(createEl('span', 'tech-chip', tag));
       }
       card.appendChild(tags);
 
-      const foot = createEl('div', 'wb-card__foot');
-      const inspectBtn = createEl('button', 'nb-btn nb-btn--sm nb-btn--gold', 'Inspect Evidence →');
+      const foot = createEl('div', 'card-foot');
+      const inspectBtn = createEl('button', 'btn btn--accent btn--sm', 'Inspect Case →');
       inspectBtn.type = 'button';
       inspectBtn.addEventListener('click', () => this.openCaseDetailModal(cs, inspectBtn));
       foot.appendChild(inspectBtn);
@@ -472,11 +406,13 @@ export class PortfolioView {
       if (cs.repoUrl && isSafeExternalUrl(cs.repoUrl)) {
         foot.appendChild(createSafeLink(cs.repoUrl, 'inline-link', 'GitHub Repo ↗'));
       } else {
-        foot.appendChild(createEl('span', 'muted-note', 'FPTU Lab Report'));
+        foot.appendChild(createEl('span', 'muted-meta', 'FPTU Lab Report'));
       }
       card.appendChild(foot);
       this.caseGridEl.appendChild(card);
-    }
+    });
+
+    this.revealEngine.observeSubtree(this.caseGridEl);
   }
 
   renderWriteupsSection() {
@@ -486,22 +422,22 @@ export class PortfolioView {
     }
     root.textContent = '';
 
-    const head = createEl('div', 'wb-sec-head');
-    const left = createEl('div');
-    left.append(
-      createEl('span', 'wb-eyebrow', '02 // SHOW, DON’T JUST TELL · CTF WRITE-UP ARCHIVE'),
-      createEl('h2', 'wb-sec-title', 'Forensics, PCAP & CTF Investigation Walkthroughs'),
-      createEl('p', 'wb-sec-sub', 'Selected walkthroughs from 88 solved CyLab Academy (picoCTF) challenges with real CLI commands and DFIR takeaways.'),
+    const container = createEl('div', 'container sec-stack');
+    const head = createSectionHeader(
+      '02 // SHOW, DON’T JUST TELL · CTF & DFIR ARCHIVE',
+      'Forensics, PCAP & Incident Walkthroughs',
+      'Selected methodology reports from 88 solved CyLab Academy (picoCTF) challenges with real CLI commands and SOC takeaways.',
     );
-    this.wuCountEl = createEl('span', 'mono-tag', `${this.data.writeups.length} WALKTHROUGHS`);
-    head.append(left, this.wuCountEl);
-    root.appendChild(head);
+    this.wuCountEl = createEl('span', 'tag tag--accent', `${this.data.writeups.length} WALKTHROUGHS`);
+    head.appendChild(this.wuCountEl);
+    container.appendChild(head);
 
-    const toolbar = createEl('div', 'wu-toolbar');
+    const toolbar = createEl('div', 'toolbar-row');
+    toolbar.setAttribute('data-reveal', '');
     const searchInput = document.createElement('input');
     searchInput.type = 'search';
-    searchInput.className = 'search-input';
-    searchInput.placeholder = 'Search write-ups (e.g. dislocker, tshark, evtx, mactime, XOR)...';
+    searchInput.className = 'search-field';
+    searchInput.placeholder = 'Filter by tool or technique (dislocker, tshark, evtx, mactime, XOR)...';
     searchInput.setAttribute('aria-label', 'Filter CTF write-ups');
     searchInput.addEventListener('input', () => {
       this.wuSearchQuery = searchInput.value.trim().toLowerCase();
@@ -509,6 +445,7 @@ export class PortfolioView {
     });
 
     const pills = createEl('div', 'filter-pills');
+    this.wuFilterButtons.clear();
     for (const cat of WRITEUP_CATEGORIES) {
       const btn = createEl('button', 'filter-pill', cat.label);
       btn.type = 'button';
@@ -520,10 +457,12 @@ export class PortfolioView {
       pills.appendChild(btn);
     }
     toolbar.append(searchInput, pills);
-    root.appendChild(toolbar);
+    container.appendChild(toolbar);
 
     this.wuGridEl = createEl('div', 'cards-grid cards-grid--3');
-    root.appendChild(this.wuGridEl);
+    container.appendChild(this.wuGridEl);
+    root.appendChild(container);
+
     this.renderWriteupCards();
   }
 
@@ -538,124 +477,58 @@ export class PortfolioView {
     }
     this.wuGridEl.textContent = '';
 
-    const q = this.wuSearchQuery;
     const filtered = this.data.writeups.filter((wu) => {
-      const catOk = this.activeWuCat === 'all' || wu.category === this.activeWuCat;
-      if (!catOk) {
+      const matchCat = this.activeWuCat === 'all' || wu.category === this.activeWuCat;
+      if (!matchCat) {
         return false;
       }
-      if (!q) {
+      if (!this.wuSearchQuery) {
         return true;
       }
-      return `${wu.title} ${wu.hook} ${wu.tools.join(' ')} ${wu.steps.join(' ')}`.toLowerCase().includes(q);
+      const haystack = `${wu.title} ${wu.hook} ${wu.tools.join(' ')} ${wu.takeaway}`.toLowerCase();
+      return haystack.includes(this.wuSearchQuery);
     });
 
     if (this.wuCountEl) {
-      this.wuCountEl.textContent = `${filtered.length} / ${this.data.writeups.length} WALKTHROUGHS`;
+      this.wuCountEl.textContent = `${filtered.length} OF ${this.data.writeups.length}`;
     }
 
     if (filtered.length === 0) {
-      this.wuGridEl.appendChild(createEl('p', 'empty-box', `No write-ups matched "${this.wuSearchQuery}".`));
+      this.wuGridEl.appendChild(createEl('div', 'empty-box', 'No CTF write-ups match this search filter.'));
       return;
     }
 
-    for (const wu of filtered) {
-      const card = createEl('article', 'wb-card');
-      const top = createEl('div', 'wb-card__top');
-      top.append(createEl('span', 'mono-tag', `${wu.id} · ${wu.categoryLabel}`));
+    filtered.forEach((wu, idx) => {
+      const card = createEl('article', 'wu-card');
+      card.setAttribute('data-reveal', '');
+      card.style.setProperty('--reveal-delay', `${Math.min(idx, 5) * 40}ms`);
+
+      const top = createEl('div', 'card-top');
+      top.append(createEl('span', 'tag', `${wu.id} · ${wu.categoryLabel}`), createEl('span', 'muted-meta', wu.platform));
 
       card.append(
         top,
-        createEl('h3', 'wb-card__title', wu.title),
-        createEl('p', 'wb-card__sub', wu.platform),
-        createEl('p', 'wb-card__body', wu.hook),
+        createEl('h3', 'wu-card__title', wu.title),
+        createEl('p', 'wu-card__hook', wu.hook),
       );
 
       const tools = createEl('div', 'tag-row');
-      for (const t of wu.tools) {
-        tools.appendChild(createEl('span', 'tech-tag', t));
+      for (const tool of wu.tools) {
+        tools.appendChild(createEl('span', 'tech-chip', tool));
       }
       card.appendChild(tools);
 
-      const foot = createEl('div', 'wb-card__foot');
-      const btn = createEl('button', 'nb-btn nb-btn--sm', 'Read Investigation Steps →');
-      btn.type = 'button';
-      btn.addEventListener('click', () => this.openWriteupModal(wu, btn));
-      foot.appendChild(btn);
+      const foot = createEl('div', 'card-foot');
+      const readBtn = createEl('button', 'btn btn--accent btn--sm', 'Read Walkthrough →');
+      readBtn.type = 'button';
+      readBtn.addEventListener('click', () => this.openWriteupModal(wu, readBtn));
+      foot.append(readBtn, createEl('span', 'muted-meta', `${wu.steps.length} Steps`));
       card.appendChild(foot);
 
       this.wuGridEl.appendChild(card);
-    }
-  }
+    });
 
-  renderLabsSection() {
-    const root = this.roots.labsRoot;
-    if (!root) {
-      return;
-    }
-    root.textContent = '';
-
-    const head = createEl('div', 'wb-sec-head');
-    const left = createEl('div');
-    left.append(
-      createEl('span', 'wb-eyebrow', '03 // INFRASTRUCTURE & PACKET TRACER LABS'),
-      createEl('h2', 'wb-sec-title', 'NWC303 Hands-On Network Security Matrix'),
-      createEl('p', 'wb-sec-sub', '20+ completed Cisco Packet Tracer configurations covering L3 switching, switch security, WLC WPA2-Enterprise & RADIUS/TACACS+.'),
-    );
-    head.appendChild(left);
-    root.appendChild(head);
-
-    const grid = createEl('div', 'cards-grid cards-grid--2');
-    for (const track of this.data.nwcLabs) {
-      const card = createEl('article', 'wb-card');
-      const top = createEl('div', 'wb-card__top');
-      top.append(createEl('h3', 'wb-card__title', track.track), createEl('span', 'mono-tag', track.count));
-      card.appendChild(top);
-
-      const list = createEl('ul', 'lab-list');
-      for (const item of track.items) {
-        list.appendChild(createEl('li', 'lab-list__item', item));
-      }
-      card.appendChild(list);
-      grid.appendChild(card);
-    }
-    root.appendChild(grid);
-  }
-
-  renderSkillsSection() {
-    const root = this.roots.skillsRoot;
-    if (!root) {
-      return;
-    }
-    root.textContent = '';
-
-    const head = createEl('div', 'wb-sec-head');
-    const left = createEl('div');
-    left.append(
-      createEl('span', 'wb-eyebrow', '04 // TECHNICAL CAPABILITIES'),
-      createEl('h2', 'wb-sec-title', 'Operational Skills & Tooling'),
-      createEl('p', 'wb-sec-sub', 'Mapped directly to verified projects, CTF walkthroughs, and infrastructure lab outputs.'),
-    );
-    head.appendChild(left);
-    root.appendChild(head);
-
-    const grid = createEl('div', 'cards-grid cards-grid--2');
-    for (const grp of this.data.skillGroups) {
-      const card = createEl('article', 'wb-card');
-      const top = createEl('div', 'wb-card__top');
-      top.append(createEl('h3', 'wb-card__title', grp.title), createEl('span', 'mono-tag', grp.badge));
-      card.appendChild(top);
-
-      const ul = createEl('ul', 'skill-items');
-      for (const entry of grp.items) {
-        const li = createEl('li', 'skill-item');
-        li.append(createEl('strong', 'skill-item__name', entry.name), createEl('span', 'skill-item__role', entry.role));
-        ul.appendChild(li);
-      }
-      card.appendChild(ul);
-      grid.appendChild(card);
-    }
-    root.appendChild(grid);
+    this.revealEngine.observeSubtree(this.wuGridEl);
   }
 
   createCertPreviewButton(label, cert) {
@@ -672,26 +545,62 @@ export class PortfolioView {
     }
     root.textContent = '';
 
-    const head = createEl('div', 'wb-sec-head');
-    const left = createEl('div');
-    left.append(
-      createEl('span', 'wb-eyebrow', '05 // EDUCATION, CREDENTIALS & ACTIVITIES'),
-      createEl('h2', 'wb-sec-title', 'Academic Honors, Certificates & Clubs'),
-      createEl('p', 'wb-sec-sub', 'Official FPT University merit awards, verified Coursera certificates, and extracurricular security activity.'),
+    const container = createEl('div', 'container sec-stack');
+    const head = createSectionHeader(
+      '03 // SKILLS, HONORS & VERIFIED CERTIFICATES',
+      'Capabilities & Credentials',
+      'Core SOC toolbelt, academic standing at FPT University HCMC (GPA 8.57/10), and official certificate proofs.',
     );
-    head.appendChild(left);
-    root.appendChild(head);
+    container.appendChild(head);
 
+    // Smooth Horizontal Tool Marquee
+    const marquee = createEl('div', 'marquee-band');
+    marquee.setAttribute('aria-label', 'Technical toolstack summary');
+    const track = createEl('div', 'marquee-track');
+    for (let pass = 0; pass < 2; pass += 1) {
+      const group = createEl('div', 'marquee-group');
+      if (pass === 1) {
+        group.setAttribute('aria-hidden', 'true');
+      }
+      for (const tool of MARQUEE_TOOLS) {
+        group.appendChild(createEl('span', 'marquee-pill', tool));
+      }
+      track.appendChild(group);
+    }
+    marquee.appendChild(track);
+    container.appendChild(marquee);
+
+    // 4-Pillar Technical Stack
+    const skillsGrid = createEl('div', 'cards-grid cards-grid--2');
+    for (const grp of this.data.skillGroups) {
+      const card = createEl('article', 'sub-card');
+      card.setAttribute('data-reveal', '');
+      card.append(
+        createEl('span', 'tag', grp.badge),
+        createEl('h3', 'sub-card__title', grp.title),
+      );
+      const list = createEl('ul', 'skill-list');
+      for (const item of grp.items) {
+        const li = createEl('li', 'skill-list__item');
+        li.append(createEl('strong', 'skill-list__name', item.name), createEl('span', 'skill-list__role', item.role));
+        list.appendChild(li);
+      }
+      card.appendChild(list);
+      skillsGrid.appendChild(card);
+    }
+    container.appendChild(skillsGrid);
+
+    // Academic Standing & Activity Summary Row
     const { profile, credentials } = this.data;
-    const grid = createEl('div', 'cards-grid cards-grid--3');
+    const summaryGrid = createEl('div', 'cards-grid cards-grid--3');
 
-    // Card 1: Education & Honors
-    const edu = createEl('article', 'wb-card');
+    const edu = createEl('article', 'sub-card');
+    edu.setAttribute('data-reveal', '');
     edu.append(
-      createEl('span', 'mono-tag', 'EDUCATION & HONORS'),
-      createEl('h3', 'wb-card__title', profile.university),
-      createEl('p', 'wb-card__sub', `${profile.degree} · ${profile.period} · ${profile.studentId}`),
-      createEl('div', 'gpa-banner', `Current GPA: ${profile.gpa}`),
+      createEl('span', 'tag', 'EDUCATION & HONORS'),
+      createEl('h3', 'sub-card__title', profile.university),
+      createEl('p', 'muted-meta', `${profile.degree} · ${profile.period} · ${profile.studentId}`),
+      createEl('div', 'gpa-pill', `Current GPA: ${profile.gpa}`),
     );
     const hList = createEl('ul', 'cred-list');
     for (const h of [...credentials.honors, ...credentials.languageAndOffice]) {
@@ -707,33 +616,24 @@ export class PortfolioView {
     }
     edu.appendChild(hList);
 
-    // Card 2: Coursera Verified Certs
-    const certs = createEl('article', 'wb-card');
-    certs.append(
-      createEl('span', 'mono-tag', 'VERIFIED COURSERA'),
-      createEl('h3', 'wb-card__title', 'Algorithms, Security & Python'),
-    );
+    const certs = createEl('article', 'sub-card');
+    certs.setAttribute('data-reveal', '');
+    certs.append(createEl('span', 'tag', 'VERIFIED COURSERA'), createEl('h3', 'sub-card__title', 'Algorithms, Security & Python'));
     const cList = createEl('ul', 'cred-list');
     for (const c of credentials.coursera) {
       const li = createEl('li', 'cred-item');
       const row = createEl('div', 'cred-item__row');
-      const links = createEl('span', 'cred-row-actions');
-      links.append(
-        this.createCertPreviewButton('Cert', c),
-        createSafeLink(c.verifyUrl, 'inline-link', 'Verify ↗'),
-      );
-      row.append(createEl('strong', '', c.title), links);
+      const actions = createEl('span', 'cred-row-actions');
+      actions.append(this.createCertPreviewButton('Cert', c), createSafeLink(c.verifyUrl, 'inline-link', 'Verify ↗'));
+      row.append(createEl('strong', '', c.title), actions);
       li.append(row, createEl('span', 'cred-item__meta', `${c.issuer} · ${c.date}`));
       cList.appendChild(li);
     }
     certs.appendChild(cList);
 
-    // Card 3: Clubs, CTF Platforms & Research
-    const acts = createEl('article', 'wb-card');
-    acts.append(
-      createEl('span', 'mono-tag', 'CLUBS, CTF & RESEARCH'),
-      createEl('h3', 'wb-card__title', 'Community & Research Activity'),
-    );
+    const acts = createEl('article', 'sub-card');
+    acts.setAttribute('data-reveal', '');
+    acts.append(createEl('span', 'tag', 'CLUBS, CTF & RESEARCH'), createEl('h3', 'sub-card__title', 'Community & Research Activity'));
     const aList = createEl('ul', 'cred-list');
     for (const act of credentials.activities) {
       const li = createEl('li', 'cred-item');
@@ -749,31 +649,34 @@ export class PortfolioView {
     }
     acts.appendChild(aList);
 
-    grid.append(edu, certs, acts);
-    root.appendChild(grid);
+    summaryGrid.append(edu, certs, acts);
+    container.appendChild(summaryGrid);
 
-    // Visual Certificate Showcase Gallery
+    // Visual Certificate Gallery (WebP + Lightbox + Original PDFs)
     const galleryBlock = createEl('div', 'cert-gallery-block');
-    const galleryHead = createEl('div', 'wb-sec-head cert-gallery-head');
-    const galleryLeft = createEl('div');
-    galleryLeft.append(
-      createEl('span', 'wb-eyebrow', 'ATTACHED CERTIFICATE SCANS · CLICK ANY CARD TO INSPECT'),
+    const galleryHead = createEl('div', 'sec-head cert-gallery-head');
+    const galleryCopy = createEl('div');
+    galleryCopy.setAttribute('data-reveal', '');
+    galleryCopy.append(
+      createEl('span', 'eyebrow', 'ATTACHED CERTIFICATE ARCHIVE · CLICK TO INSPECT'),
       createEl('h3', 'cert-gallery-title', 'Verified Certificate Gallery (7)'),
     );
-    const filters = createEl('div', 'filter-pills');
+    const certFilters = createEl('div', 'filter-pills');
     this.certFilterButtons.clear();
     for (const cat of CERT_CATEGORIES) {
       const btn = createEl('button', 'filter-pill', cat.label);
       btn.type = 'button';
       btn.addEventListener('click', () => this.filterCertificates(cat.id));
       this.certFilterButtons.set(cat.id, btn);
-      filters.appendChild(btn);
+      certFilters.appendChild(btn);
     }
-    galleryHead.append(galleryLeft, filters);
+    galleryHead.append(galleryCopy, certFilters);
 
     this.certGridEl = createEl('div', 'cards-grid cards-grid--3 cert-gallery-grid');
     galleryBlock.append(galleryHead, this.certGridEl);
-    root.appendChild(galleryBlock);
+    container.appendChild(galleryBlock);
+    root.appendChild(container);
+
     this.filterCertificates('all');
   }
 
@@ -792,17 +695,20 @@ export class PortfolioView {
     const allCerts = getCertificateGalleryItems(this.data);
     const items = categoryId === 'all' ? allCerts : allCerts.filter((c) => c.category === categoryId);
 
-    for (const cert of items) {
-      const card = createEl('article', 'wb-card cert-card');
+    items.forEach((cert, idx) => {
+      const card = createEl('article', 'cert-card');
+      card.setAttribute('data-reveal', '');
+      card.setAttribute('data-tilt', '');
+      card.style.setProperty('--reveal-delay', `${Math.min(idx, 5) * 40}ms`);
 
-      const top = createEl('div', 'wb-card__top');
-      top.append(createEl('span', 'mono-tag', cert.badge), createEl('span', 'muted-note', cert.date));
+      const top = createEl('div', 'card-top');
+      top.append(createEl('span', 'tag', cert.badge), createEl('span', 'muted-meta', cert.date));
       card.appendChild(top);
 
       if (isSafeExternalUrl(cert.imagePath, { allowRelativeAsset: true })) {
         const thumbBtn = createEl('button', 'cert-thumb-btn');
         thumbBtn.type = 'button';
-        thumbBtn.setAttribute('aria-label', `Preview ${cert.title}`);
+        thumbBtn.setAttribute('aria-label', `Inspect ${cert.title}`);
         thumbBtn.addEventListener('click', () => this.openCertificateModal(cert, thumbBtn));
 
         const img = document.createElement('img');
@@ -810,19 +716,21 @@ export class PortfolioView {
         img.src = cert.imagePath;
         img.alt = `${cert.title} certificate preview`;
         img.loading = 'lazy';
-        img.decoding = 'async';
+        img.decoding = 'sync';
+        img.width = 1400;
+        img.height = 1082;
 
         thumbBtn.append(img, createEl('span', 'cert-zoom-badge', 'Inspect ↗'));
         card.appendChild(thumbBtn);
       }
 
       card.append(
-        createEl('h4', 'wb-card__title cert-card__title', cert.title),
-        createEl('p', 'wb-card__sub', cert.issuer),
+        createEl('h4', 'cert-card__title', cert.title),
+        createEl('p', 'muted-meta', cert.issuer),
       );
 
-      const foot = createEl('div', 'wb-card__foot');
-      const inspectBtn = createEl('button', 'nb-btn nb-btn--sm nb-btn--gold', 'Full Preview');
+      const foot = createEl('div', 'card-foot');
+      const inspectBtn = createEl('button', 'btn btn--accent btn--sm', 'Full Preview');
       inspectBtn.type = 'button';
       inspectBtn.addEventListener('click', () => this.openCertificateModal(cert, inspectBtn));
       foot.appendChild(inspectBtn);
@@ -842,12 +750,71 @@ export class PortfolioView {
       if (links.childElementCount > 0) {
         foot.appendChild(links);
       } else {
-        foot.appendChild(createEl('span', 'muted-note', 'High-Res JPG'));
+        foot.appendChild(createEl('span', 'muted-meta', 'WebP Scan'));
       }
-
       card.appendChild(foot);
       this.certGridEl.appendChild(card);
+    });
+
+    this.revealEngine.observeSubtree(this.certGridEl);
+  }
+
+  renderContactSection() {
+    const root = this.roots.contactRoot;
+    if (!root) {
+      return;
     }
+    root.textContent = '';
+
+    const { profile } = this.data;
+    const container = createEl('div', 'container');
+    const card = createEl('div', 'contact-card');
+    card.setAttribute('data-reveal', '');
+
+    const copy = createEl('div', 'contact-card__copy');
+    copy.append(
+      createEl('span', 'eyebrow', `04 // NEXT STEP · ${profile.availability.toUpperCase()}`),
+      createEl('h2', 'contact-title', 'Ready for Tier-1 SOC alerts, PCAP triage & DFIR.'),
+      createEl('p', 'contact-sub', `${profile.location} · ${profile.university} · Reach out for internship opportunities or print the verified 1-page A4 resume directly.`),
+    );
+
+    const primaryCtas = createEl('div', 'contact-cta-row');
+    const cvBtn = createEl('button', 'btn btn--accent btn--lg', 'View 1-Page A4 CV');
+    cvBtn.type = 'button';
+    cvBtn.setAttribute('data-magnetic', '');
+    cvBtn.addEventListener('click', () => this.openCvModal(cvBtn));
+
+    const printLink = createSafeLink(profile.links.cvPage, 'btn btn--outline btn--lg', 'Print / Save A4 PDF ↗', {
+      allowRelativeHtml: true,
+    });
+    const mailLink = createSafeLink(`mailto:${profile.email}`, 'btn btn--ghost btn--lg', profile.email, {
+      allowMailto: true,
+    });
+    primaryCtas.append(cvBtn, printLink, mailLink);
+
+    const profilesRow = createEl('div', 'contact-profiles');
+    const profileItems = [
+      { label: 'GitHub', href: profile.links.github },
+      { label: 'CyLab Academy (88)', href: profile.links.cylab },
+      { label: 'TryHackMe', href: profile.links.tryhackme },
+      { label: 'Telegram', href: profile.links.telegram },
+      { label: profile.phoneDisplay, href: profile.phoneHref, allowTel: true },
+    ];
+    if (isSafeExternalUrl(profile.links.linkedin)) {
+      profileItems.unshift({ label: 'LinkedIn', href: profile.links.linkedin });
+    }
+    for (const item of profileItems) {
+      profilesRow.appendChild(
+        createSafeLink(item.href, 'profile-chip', `${item.label} ↗`, {
+          allowTel: Boolean(item.allowTel),
+        }),
+      );
+    }
+
+    copy.append(primaryCtas, profilesRow);
+    card.appendChild(copy);
+    container.appendChild(card);
+    root.appendChild(container);
   }
 
   openCommandPalette() {
@@ -865,7 +832,7 @@ export class PortfolioView {
     const input = document.createElement('input');
     input.type = 'search';
     input.className = 'cmd-input';
-    input.placeholder = 'Search Case Studies, CTF Write-ups, Labs, Skills, or 1-Page CV...';
+    input.placeholder = 'Search Projects, CTF Write-ups, Certificates, or 1-Page CV...';
     input.setAttribute('aria-label', 'Command palette search');
 
     const resultsEl = createEl('div', 'cmd-results');
@@ -951,20 +918,20 @@ export class PortfolioView {
     const head = createEl('div', 'modal-head');
     const titleGroup = createEl('div');
     titleGroup.append(
-      createEl('span', 'wb-eyebrow', `${cs.id} · ${cs.categoryLabel} · ${cs.timeframe}`),
+      createEl('span', 'eyebrow', `${cs.id} · ${cs.categoryLabel} · ${cs.timeframe}`),
       createEl('h2', 'modal-title', cs.title),
     );
-    const closeBtn = createEl('button', 'nb-btn nb-btn--sm', '✕ Close');
+    const closeBtn = createEl('button', 'btn btn--outline btn--sm', '✕ Close');
     closeBtn.type = 'button';
     closeBtn.addEventListener('click', () => this.closeDetailModal());
     head.append(titleGroup, closeBtn);
 
-    const body = createEl('div', 'modal-list');
+    const body = createEl('div', 'modal-body');
     body.append(
       createEl('p', 'inline-link', `Role: ${cs.role}`),
-      createEl('p', 'wb-card__body', cs.summary),
+      createEl('p', 'modal-copy', cs.summary),
       createEl('h3', 'modal-subheading', 'Problem Context & Stack'),
-      createEl('p', 'wb-card__body', `${cs.cvFormula.context} (Tools: ${cs.cvFormula.tools})`),
+      createEl('p', 'modal-copy', `${cs.cvFormula.context} (Tools: ${cs.cvFormula.tools})`),
       createEl('h3', 'modal-subheading', 'Execution & Verified Results'),
     );
 
@@ -981,8 +948,8 @@ export class PortfolioView {
 
     dialog.append(head, body);
     if (cs.repoUrl && isSafeExternalUrl(cs.repoUrl)) {
-      const foot = createEl('div', 'wb-card__foot');
-      foot.appendChild(createSafeLink(cs.repoUrl, 'nb-btn nb-btn--sm nb-btn--gold', 'Open GitHub Repository ↗'));
+      const foot = createEl('div', 'card-foot');
+      foot.appendChild(createSafeLink(cs.repoUrl, 'btn btn--accent btn--sm', 'Open GitHub Repository ↗'));
       dialog.appendChild(foot);
     }
     root.append(backdrop, dialog);
@@ -1006,20 +973,20 @@ export class PortfolioView {
     const head = createEl('div', 'modal-head');
     const titleGroup = createEl('div');
     titleGroup.append(
-      createEl('span', 'wb-eyebrow', `${wu.id} · ${wu.categoryLabel} · ${wu.platform}`),
+      createEl('span', 'eyebrow', `${wu.id} · ${wu.categoryLabel} · ${wu.platform}`),
       createEl('h2', 'modal-title', wu.title),
     );
-    const closeBtn = createEl('button', 'nb-btn nb-btn--sm', '✕ Close');
+    const closeBtn = createEl('button', 'btn btn--outline btn--sm', '✕ Close');
     closeBtn.type = 'button';
     closeBtn.addEventListener('click', () => this.closeDetailModal());
     head.append(titleGroup, closeBtn);
 
-    const body = createEl('div', 'modal-list');
-    body.appendChild(createEl('p', 'wb-card__body', wu.hook));
+    const body = createEl('div', 'modal-body');
+    body.appendChild(createEl('p', 'modal-copy', wu.hook));
 
     const toolBar = createEl('div', 'tag-row');
     for (const t of wu.tools) {
-      toolBar.appendChild(createEl('span', 'tech-tag', t));
+      toolBar.appendChild(createEl('span', 'tech-chip', t));
     }
     body.appendChild(toolBar);
 
@@ -1055,11 +1022,11 @@ export class PortfolioView {
     const head = createEl('div', 'modal-head');
     const titleGroup = createEl('div');
     titleGroup.append(
-      createEl('span', 'wb-eyebrow', `${cert.badge} · ${cert.date}`),
+      createEl('span', 'eyebrow', `${cert.badge} · ${cert.date}`),
       createEl('h2', 'modal-title', cert.title),
-      createEl('p', 'wb-card__sub', cert.issuer),
+      createEl('p', 'muted-meta', cert.issuer),
     );
-    const closeBtn = createEl('button', 'nb-btn nb-btn--sm', '✕ Close');
+    const closeBtn = createEl('button', 'btn btn--outline btn--sm', '✕ Close');
     closeBtn.type = 'button';
     closeBtn.addEventListener('click', () => this.closeDetailModal());
     head.append(titleGroup, closeBtn);
@@ -1074,27 +1041,27 @@ export class PortfolioView {
       frame.appendChild(img);
     }
 
-    const foot = createEl('div', 'wb-card__foot cert-modal-foot');
+    const foot = createEl('div', 'card-foot cert-modal-foot');
     const actionRow = createEl('div', 'cert-foot-links');
     if (cert.pdfPath && isSafeExternalUrl(cert.pdfPath, { allowRelativeAsset: true })) {
       actionRow.appendChild(
-        createSafeLink(cert.pdfPath, 'nb-btn nb-btn--sm nb-btn--gold', 'Open Original PDF ↗', {
+        createSafeLink(cert.pdfPath, 'btn btn--accent btn--sm', 'Open Original PDF ↗', {
           allowRelativeAsset: true,
           openInNewTab: true,
         }),
       );
     } else if (cert.imagePath && isSafeExternalUrl(cert.imagePath, { allowRelativeAsset: true })) {
       actionRow.appendChild(
-        createSafeLink(cert.imagePath, 'nb-btn nb-btn--sm nb-btn--gold', 'Open Full Image ↗', {
+        createSafeLink(cert.imagePath, 'btn btn--accent btn--sm', 'Open Full Image ↗', {
           allowRelativeAsset: true,
           openInNewTab: true,
         }),
       );
     }
     if (cert.verifyUrl && isSafeExternalUrl(cert.verifyUrl)) {
-      actionRow.appendChild(createSafeLink(cert.verifyUrl, 'nb-btn nb-btn--sm', 'Verify on Coursera ↗'));
+      actionRow.appendChild(createSafeLink(cert.verifyUrl, 'btn btn--outline btn--sm', 'Verify on Coursera ↗'));
     }
-    foot.append(createEl('span', 'muted-note', 'Press Esc or click outside to close'), actionRow);
+    foot.append(createEl('span', 'muted-meta', 'Press Esc or click outside to close'), actionRow);
 
     dialog.append(head, frame, foot);
     root.append(backdrop, dialog);
@@ -1125,10 +1092,10 @@ export class PortfolioView {
 
     const panel = createEl('div', 'cv-modal-panel');
     const bar = createEl('div', 'cv-modal-toolbar');
-    bar.appendChild(createEl('span', 'wb-eyebrow', '1-PAGE A4 RESUME // ATS-FRIENDLY PRINT PREVIEW'));
+    bar.appendChild(createEl('span', 'eyebrow', '1-PAGE A4 RESUME // ATS-FRIENDLY PRINT PREVIEW'));
 
     const actions = createEl('div', 'cv-modal-actions');
-    const printBtn = createEl('button', 'nb-btn nb-btn--sm nb-btn--gold', 'Print / Save PDF');
+    const printBtn = createEl('button', 'btn btn--accent btn--sm', 'Print / Save PDF');
     printBtn.type = 'button';
     printBtn.addEventListener('click', () => {
       if (typeof window !== 'undefined' && typeof window.print === 'function') {
@@ -1138,12 +1105,12 @@ export class PortfolioView {
 
     const fullTabLink = createSafeLink(
       this.data.profile.links.cvPage,
-      'nb-btn nb-btn--sm',
+      'btn btn--outline btn--sm',
       'Standalone A4 Page ↗',
       { allowRelativeHtml: true },
     );
 
-    const closeBtn = createEl('button', 'nb-btn nb-btn--sm', '✕ Close');
+    const closeBtn = createEl('button', 'btn btn--outline btn--sm', '✕ Close');
     closeBtn.type = 'button';
     closeBtn.addEventListener('click', () => this.closeCvModal());
     this.cvCloseBtn = closeBtn;

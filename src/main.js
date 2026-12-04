@@ -1,37 +1,43 @@
-import { PORTFOLIO_DATA } from './data/portfolioData.js?v=pf28';
-import { PortfolioView } from './ui/portfolioView.js?v=pf28';
-import { renderCvSheet } from './ui/cvView.js?v=pf28';
+import { PORTFOLIO_DATA } from './data/portfolioData.js?v=pf32';
+import { PortfolioView } from './ui/portfolioView.js?v=pf32';
+import { renderCvSheet } from './ui/cvView.js?v=pf32';
+import {
+  initThemeToggle,
+  bindTopNavScrollSpy,
+  initPointerInteractions,
+} from './ui/motionEngine.js?v=pf32';
 
 /**
- * Sets up scroll-based active highlighting on sidebar section links.
+ * Sets up mobile top-bar navigation dropdown drawer with close-on-click behavior.
  */
-function bindSidebarScrollSpy() {
-  const links = Array.from(document.querySelectorAll('.wb-sidebar .sb-link[href^="#"]'));
-  if (links.length === 0 || typeof IntersectionObserver !== 'function') {
+function bindMobileNavDrawer() {
+  const btn = document.getElementById('mobile-nav-btn');
+  const drawer = document.getElementById('mobile-nav-drawer');
+  if (!btn || !drawer) {
     return;
   }
-  const sections = links
-    .map((lnk) => document.querySelector(lnk.getAttribute('href')))
-    .filter(Boolean);
 
-  const observer = new IntersectionObserver(
-    (entries) => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) {
-          continue;
-        }
-        const id = `#${entry.target.id}`;
-        for (const lnk of links) {
-          lnk.classList.toggle('is-active', lnk.getAttribute('href') === id);
-        }
-      }
-    },
-    { rootMargin: '-22% 0px -65% 0px', threshold: 0.01 },
-  );
+  const closeDrawer = () => {
+    drawer.hidden = true;
+    btn.setAttribute('aria-expanded', 'false');
+  };
 
-  for (const sec of sections) {
-    observer.observe(sec);
-  }
+  btn.addEventListener('click', () => {
+    const nextHidden = !drawer.hidden;
+    drawer.hidden = nextHidden;
+    btn.setAttribute('aria-expanded', String(!nextHidden));
+  });
+
+  drawer.querySelectorAll('a').forEach((lnk) => {
+    lnk.addEventListener('click', closeDrawer);
+  });
+
+  document.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Escape' && !drawer.hidden) {
+      closeDrawer();
+      btn.focus();
+    }
+  });
 }
 
 function boot() {
@@ -45,28 +51,28 @@ function boot() {
     return;
   }
 
-  const sidebarBackdrop = document.getElementById('sidebar-backdrop');
+  initThemeToggle(
+    document.getElementById('theme-toggle-btn'),
+    document.getElementById('theme-toggle-icon'),
+  );
+
   const view = new PortfolioView({
-    shellRoot: document.getElementById('wb-shell'),
-    sidebarRoot: document.getElementById('wb-sidebar'),
-    sidebarBackdrop,
-    heroRoot: document.getElementById('hero-section'),
-    casesRoot: document.getElementById('case-studies'),
-    writeupsRoot: document.getElementById('ctf-writeups'),
-    labsRoot: document.getElementById('network-labs'),
-    skillsRoot: document.getElementById('skills-matrix'),
+    heroRoot: document.getElementById('hero'),
+    projectsRoot: document.getElementById('projects'),
+    writeupsRoot: document.getElementById('writeups'),
     credsRoot: document.getElementById('credentials'),
+    contactRoot: document.getElementById('contact'),
     cmdModalRoot: document.getElementById('cmd-palette-modal'),
     detailModalRoot: document.getElementById('detail-modal'),
     cvModalRoot: document.getElementById('cv-modal'),
   });
 
-  document.getElementById('mobile-menu-btn')?.addEventListener('click', () => view.openMobileSidebar());
-  sidebarBackdrop?.addEventListener('click', () => view.closeMobileSidebar());
   document.getElementById('topbar-cmd-btn')?.addEventListener('click', () => view.openCommandPalette());
   document.getElementById('topbar-cv-btn')?.addEventListener('click', (ev) => view.openCvModal(ev.currentTarget));
 
-  bindSidebarScrollSpy();
+  bindMobileNavDrawer();
+  bindTopNavScrollSpy();
+  initPointerInteractions();
 }
 
 boot();

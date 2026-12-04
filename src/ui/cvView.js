@@ -1,5 +1,5 @@
-import { createEl, createSafeLink, isSafeExternalUrl } from '../utils/security.js?v=pf28';
-import { PORTFOLIO_DATA } from '../data/portfolioData.js?v=pf28';
+import { createEl, createSafeLink, isSafeExternalUrl } from '../utils/security.js?v=pf32';
+import { PORTFOLIO_DATA } from '../data/portfolioData.js?v=pf32';
 
 /**
  * Builds the ordered list of clickable contact/profile links for the A4 CV header.
