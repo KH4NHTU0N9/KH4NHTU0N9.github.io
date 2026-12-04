@@ -558,40 +558,72 @@ export const PORTFOLIO_DATA = Object.freeze({
   credentials: Object.freeze({
     honors: Object.freeze([
       Object.freeze({
+        id: 'fptu-honorable-summer-2026',
+        category: 'honor',
+        badge: 'FPTU MERIT',
         title: 'Honorable Student of Trimester — Summer 2026',
         issuer: 'FPT University (Decision No. 1394/QĐ-ĐHFPT · Ref GK2651773)',
         date: 'Oct 2026',
+        imagePath: './assets/certs/fptu-honorable-summer-2026.jpg',
+        pdfPath: './assets/certs/fptu-honorable-summer-2026.pdf',
+        verifyUrl: null,
       }),
       Object.freeze({
+        id: 'fptu-honorable-spring-2026',
+        category: 'honor',
+        badge: 'FPTU MERIT',
         title: 'Honorable Student of Trimester — Spring 2026',
         issuer: 'FPT University (Decision No. 786/QĐ-ĐHFPT · Ref GK2635932)',
         date: 'Jun 2026',
+        imagePath: './assets/certs/fptu-honorable-spring-2026.jpg',
+        pdfPath: './assets/certs/fptu-honorable-spring-2026.pdf',
+        verifyUrl: null,
       }),
     ]),
     coursera: Object.freeze([
       Object.freeze({
+        id: 'coursera-dsa-specialization-ucsd',
+        category: 'coursera',
+        badge: 'SPECIALIZATION · 6 COURSES',
         title: 'Data Structures and Algorithms Specialization (6 Courses)',
         issuer: 'UC San Diego · Coursera',
         date: 'Oct 31, 2026',
         verifyUrl: 'https://coursera.org/verify/specialization/B7BL6Y586BT8',
+        imagePath: './assets/certs/coursera-dsa-specialization-ucsd.jpg',
+        pdfPath: './assets/certs/coursera-dsa-specialization-ucsd.pdf',
       }),
       Object.freeze({
+        id: 'coursera-genai-security-edureka',
+        category: 'coursera',
+        badge: 'SECURITY CERT',
         title: 'Generative AI for Security Fundamentals',
         issuer: 'Edureka · Coursera',
         date: 'Jun 28, 2026',
         verifyUrl: 'https://coursera.org/verify/OQD67CE64KM4',
+        imagePath: './assets/certs/coursera-genai-security-edureka.jpg',
+        pdfPath: './assets/certs/coursera-genai-security-edureka.pdf',
       }),
       Object.freeze({
+        id: 'coursera-concurrent-python-packt',
+        category: 'coursera',
+        badge: 'PYTHON CERT',
         title: 'Concurrent and Parallel Programming in Python',
         issuer: 'Packt · Coursera',
         date: 'Jun 18, 2026',
         verifyUrl: 'https://coursera.org/verify/8YAU5HB0NLP5',
+        imagePath: './assets/certs/coursera-concurrent-python-packt.jpg',
+        pdfPath: './assets/certs/coursera-concurrent-python-packt.pdf',
       }),
       Object.freeze({
+        id: 'coursera-oop-gui-python-asu',
+        category: 'coursera',
+        badge: 'PYTHON CERT',
         title: 'Object-Oriented Programming and GUI with Python',
         issuer: 'Arizona State University · Coursera',
         date: 'Jun 18, 2026',
         verifyUrl: 'https://coursera.org/verify/GNYZ8G3WMJ6H',
+        imagePath: './assets/certs/coursera-oop-gui-python-asu.jpg',
+        pdfPath: './assets/certs/coursera-oop-gui-python-asu.pdf',
       }),
     ]),
     languageAndOffice: Object.freeze([
@@ -612,24 +644,38 @@ export const PORTFOLIO_DATA = Object.freeze({
         role: '88 Challenges Solved (43 Easy · 44 Medium · 1 Hard) · 9 Learning Paths Completed',
         date: 'Sep 2026 – Present',
         url: 'https://learn.cylabacademy.org/users/kh4nhtu0n9',
+        cert: null,
       }),
       Object.freeze({
         title: 'FIA Club (FPT Information Assurance)',
         role: 'Member · Certificate of Participation in "Amazing Search Skills" (OSINT/Search)',
         date: 'Oct 2026',
         url: null,
+        cert: Object.freeze({
+          id: 'fia-amazing-search-skills-2026',
+          category: 'honor',
+          badge: 'CLUB CERT',
+          title: 'FIA Amazing Search Skills — Certificate of Participation',
+          issuer: 'FIA Club · FPT University HCMC',
+          date: 'Oct 25, 2026',
+          imagePath: './assets/certs/fia-amazing-search-skills-2026.jpg',
+          pdfPath: null,
+          verifyUrl: null,
+        }),
       }),
       Object.freeze({
         title: 'F-Code Club (FPTU HCMC)',
         role: 'Member · Security & Software Engineering Study Track',
         date: '2025 – Present',
         url: null,
+        cert: null,
       }),
       Object.freeze({
         title: 'FPTU Student Scientific Research (Summer 2026)',
         role: 'Co-author, Team Ad Astra — "ChatGPT in Academic Writing: Exploring Acceptance and Perceptions among Vietnamese EFL Students at FPT University"',
         date: 'Summer 2026',
         url: null,
+        cert: null,
       }),
     ]),
   }),
@@ -652,3 +698,25 @@ export const PORTFOLIO_DATA = Object.freeze({
     }),
   ]),
 });
+
+/**
+ * Returns all visual certificate items extracted from credentials metadata.
+ *
+ * @param {typeof PORTFOLIO_DATA} [data]
+ * @returns {ReadonlyArray<{
+ *   id: string,
+ *   category: string,
+ *   badge: string,
+ *   title: string,
+ *   issuer: string,
+ *   date: string,
+ *   imagePath: string,
+ *   pdfPath: string | null,
+ *   verifyUrl: string | null,
+ * }>}
+ */
+export function getCertificateGalleryItems(data = PORTFOLIO_DATA) {
+  const { honors, coursera, activities } = data.credentials;
+  const activityCerts = activities.map((act) => act.cert).filter(Boolean);
+  return Object.freeze([...honors, ...coursera, ...activityCerts]);
+}
