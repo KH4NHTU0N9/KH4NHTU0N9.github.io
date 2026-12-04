@@ -51,8 +51,6 @@ function boot() {
     sidebarRoot: document.getElementById('wb-sidebar'),
     sidebarBackdrop,
     heroRoot: document.getElementById('hero-section'),
-    workbenchRoot: document.getElementById('soc-workbench'),
-    activityRoot: document.getElementById('activity-strip'),
     casesRoot: document.getElementById('case-studies'),
     writeupsRoot: document.getElementById('ctf-writeups'),
     labsRoot: document.getElementById('network-labs'),
@@ -66,10 +64,6 @@ function boot() {
   document.getElementById('mobile-menu-btn')?.addEventListener('click', () => view.openMobileSidebar());
   sidebarBackdrop?.addEventListener('click', () => view.closeMobileSidebar());
   document.getElementById('topbar-cmd-btn')?.addEventListener('click', () => view.openCommandPalette());
-  document.getElementById('topbar-paste-btn')?.addEventListener('click', () => {
-    view.togglePasteBox(true);
-    document.getElementById('hero-section')?.scrollIntoView({ behavior: 'smooth' });
-  });
   document.getElementById('topbar-cv-btn')?.addEventListener('click', (ev) => view.openCvModal(ev.currentTarget));
 
   bindSidebarScrollSpy();

@@ -1,16 +1,6 @@
 import { createEl, createSafeLink, isSafeExternalUrl } from '../utils/security.js';
-import {
-  analyzeBeaconIntervals,
-  computeSha256Hex,
-  computeShannonEntropy,
-  decodeTransform,
-  detectMagicSignature,
-  extractAndDefangIocs,
-} from '../utils/socTools.js';
 import { PORTFOLIO_DATA } from '../data/portfolioData.js';
 import { renderCvSheet } from './cvView.js';
-
-const STORAGE_KEY = 'kh4nhtu0n9_soc_workbench_v1';
 
 const CASE_CATEGORIES = [
   { id: 'all', label: 'All (6)' },
@@ -27,49 +17,10 @@ const WRITEUP_CATEGORIES = [
   { id: 'web', label: 'Web & Auth' },
 ];
 
-const TOOL_CODES = {
-  'ioc-defang': 'IO',
-  'dns-entropy': 'H(x)',
-  'beacon-cv': 'CV',
-  'cyber-decode': '0x',
-  'file-inspect': '#256',
-  'dfir-cmds': '$_',
-};
-
 /**
- * Safely reads persisted recent & pinned items from localStorage.
- * @returns {{ recent: Array<{ id: string, title: string, kind: string }>, favorites: string[] }}
- */
-function loadSavedState() {
-  try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) {
-      return { recent: [], favorites: ['ioc-defang', 'CASE-01'] };
-    }
-    const parsed = JSON.parse(raw);
-    return {
-      recent: Array.isArray(parsed.recent) ? parsed.recent.slice(0, 6) : [],
-      favorites: Array.isArray(parsed.favorites) ? parsed.favorites.slice(0, 12) : [],
-    };
-  } catch {
-    return { recent: [], favorites: ['ioc-defang', 'CASE-01'] };
-  }
-}
-
-/**
- * Persists workbench recent & pinned items locally in the browser.
- * @param {{ recent: Array<{ id: string, title: string, kind: string }>, favorites: string[] }} state
- */
-function saveState(state) {
-  try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  } catch {
-    // Ignore storage quota or private browsing errors
-  }
-}
-
-/**
- * Interactive SOC Analyst Workbench & Portfolio controller.
+ * Pure SOC Analyst Portfolio controller.
+ * Renders the sidebar, hero overview, filterable case studies, searchable CTF write-ups,
+ * NWC303 network labs, skills matrix, credentials, Cmd+K palette, and 1-page A4 CV modal.
  */
 export class PortfolioView {
   /**
@@ -78,8 +29,6 @@ export class PortfolioView {
    *   sidebarRoot: HTMLElement | null,
    *   sidebarBackdrop: HTMLElement | null,
    *   heroRoot: HTMLElement | null,
-   *   workbenchRoot: HTMLElement | null,
-   *   activityRoot: HTMLElement | null,
    *   casesRoot: HTMLElement | null,
    *   writeupsRoot: HTMLElement | null,
    *   labsRoot: HTMLElement | null,
@@ -95,21 +44,11 @@ export class PortfolioView {
     this.roots = roots;
     this.data = data;
 
-    const saved = loadSavedState();
-    this.recentItems = saved.recent;
-    this.favorites = new Set(saved.favorites);
-
-    this.activeToolId = 'ioc-defang';
     this.activeCaseCat = 'all';
     this.activeWuCat = 'all';
     this.wuSearchQuery = '';
     this.lastOpener = null;
 
-    this.dropResultEl = null;
-    this.pasteBoxEl = null;
-    this.pasteTextareaEl = null;
-    this.toolButtons = new Map();
-    this.toolRunnerEl = null;
     this.caseGridEl = null;
     this.caseFilterButtons = new Map();
     this.wuGridEl = null;
@@ -118,8 +57,6 @@ export class PortfolioView {
 
     this.renderSidebar();
     this.renderHero();
-    this.renderSocWorkbench();
-    this.renderActivityStrip();
     this.renderCaseStudiesSection();
     this.renderWriteupsSection();
     this.renderLabsSection();
@@ -135,17 +72,6 @@ export class PortfolioView {
    */
   buildSearchIndex() {
     const entries = [];
-    for (const tool of this.data.socTools) {
-      entries.push({
-        id: tool.id,
-        title: tool.name,
-        kind: 'SOC TOOL',
-        action: () => {
-          this.selectTool(tool.id);
-          document.getElementById('soc-workbench')?.scrollIntoView({ behavior: 'smooth' });
-        },
-      });
-    }
     for (const cs of this.data.caseStudies) {
       entries.push({
         id: cs.id,
@@ -162,46 +88,33 @@ export class PortfolioView {
         action: () => this.openWriteupModal(wu, document.body),
       });
     }
-    entries.push({
-      id: 'cv-a4',
-      title: 'Open 1-Page A4 CV / Printable Resume',
-      kind: 'RESUME',
-      action: () => this.openCvModal(document.body),
-    });
+    entries.push(
+      {
+        id: 'network-labs',
+        title: 'NWC303 Hands-On Network Security Labs (20+ Packet Tracer)',
+        kind: 'LABS',
+        action: () => document.getElementById('network-labs')?.scrollIntoView({ behavior: 'smooth' }),
+      },
+      {
+        id: 'skills-matrix',
+        title: 'Technical Skills Matrix (DFIR, Cisco, Linux, Python/C++)',
+        kind: 'SKILLS',
+        action: () => document.getElementById('skills-matrix')?.scrollIntoView({ behavior: 'smooth' }),
+      },
+      {
+        id: 'credentials',
+        title: 'Education, GPA 8.57, Coursera Certificates & Clubs',
+        kind: 'CREDENTIALS',
+        action: () => document.getElementById('credentials')?.scrollIntoView({ behavior: 'smooth' }),
+      },
+      {
+        id: 'cv-a4',
+        title: 'Open 1-Page A4 CV / Printable Resume',
+        kind: 'RESUME',
+        action: () => this.openCvModal(document.body),
+      },
+    );
     return entries;
-  }
-
-  recordRecent(id, title, kind) {
-    this.recentItems = [{ id, title, kind }, ...this.recentItems.filter((x) => x.id !== id)].slice(0, 6);
-    saveState({ recent: this.recentItems, favorites: [...this.favorites] });
-    this.renderActivityStrip();
-  }
-
-  toggleFavorite(id) {
-    if (this.favorites.has(id)) {
-      this.favorites.delete(id);
-    } else {
-      this.favorites.add(id);
-    }
-    saveState({ recent: this.recentItems, favorites: [...this.favorites] });
-    this.renderSocWorkbench();
-    this.renderActivityStrip();
-    this.filterCaseStudies(this.activeCaseCat);
-    this.renderWriteupCards();
-  }
-
-  makeStarButton(id, label) {
-    const starred = this.favorites.has(id);
-    const btn = createEl('button', starred ? 'star-btn is-starred' : 'star-btn', starred ? '★' : '☆');
-    btn.type = 'button';
-    btn.title = starred ? `Unpin ${label}` : `Pin ${label} to Favorites`;
-    btn.setAttribute('aria-label', btn.title);
-    btn.setAttribute('aria-pressed', String(starred));
-    btn.addEventListener('click', (ev) => {
-      ev.stopPropagation();
-      this.toggleFavorite(id);
-    });
-    return btn;
   }
 
   bindKeyboardShortcuts() {
@@ -276,7 +189,7 @@ export class PortfolioView {
     // Search trigger
     const searchBtn = createEl('button', 'sb-search-trigger');
     searchBtn.type = 'button';
-    const leftText = createEl('span', '', 'Search everything');
+    const leftText = createEl('span', '', 'Search portfolio');
     const kbdWrap = createEl('span', 'sb-search-trigger__keys');
     kbdWrap.append(createEl('kbd', '', '⌘'), createEl('kbd', '', 'K'));
     searchBtn.append(leftText, kbdWrap);
@@ -286,38 +199,28 @@ export class PortfolioView {
     });
     sb.appendChild(searchBtn);
 
-    // Primary nav
+    // Overview link
     const topNav = createEl('nav', 'sb-nav-group');
-    topNav.setAttribute('aria-label', 'Workbench primary views');
-    const topLinks = [
-      { id: '#hero-section', label: 'Workbench Home', badge: 'HM', tone: 'tone-amber', active: true },
-      { id: '#soc-workbench', label: 'SOC Quick Tools', badge: 'TL', tone: 'tone-indigo', count: `${this.data.socTools.length} >` },
-      { id: '#activity-strip', label: 'Recent & Favorites', badge: '★', tone: 'tone-coral', count: `${this.favorites.size} >` },
-    ];
-    for (const item of topLinks) {
-      const a = createEl('a', item.active ? 'sb-link is-active' : 'sb-link');
-      a.href = item.id;
-      const left = createEl('span', 'sb-link__left');
-      left.append(createEl('span', `sb-badge-icon ${item.tone}`, item.badge), createEl('span', '', item.label));
-      a.appendChild(left);
-      if (item.count) {
-        a.appendChild(createEl('span', 'sb-link__right', item.count));
-      }
-      a.addEventListener('click', () => this.closeMobileSidebar());
-      topNav.appendChild(a);
-    }
+    topNav.setAttribute('aria-label', 'Overview navigation');
+    const homeLink = createEl('a', 'sb-link is-active');
+    homeLink.href = '#hero-section';
+    const homeLeft = createEl('span', 'sb-link__left');
+    homeLeft.append(createEl('span', 'sb-badge-icon tone-amber', 'OV'), createEl('span', '', 'Overview'));
+    homeLink.appendChild(homeLeft);
+    homeLink.addEventListener('click', () => this.closeMobileSidebar());
+    topNav.appendChild(homeLink);
     sb.appendChild(topNav);
 
-    // Portfolio Index Tree
+    // Portfolio Sections Tree
     const catNav = createEl('nav', 'sb-nav-group');
-    catNav.setAttribute('aria-label', 'Portfolio categories');
-    catNav.appendChild(createEl('span', 'sb-section-label', 'DOSSIER SECTIONS'));
+    catNav.setAttribute('aria-label', 'Portfolio sections');
+    catNav.appendChild(createEl('span', 'sb-section-label', 'PORTFOLIO SECTIONS'));
     const categories = [
       { href: '#case-studies', label: 'Case Studies', code: 'CS', tone: 'tone-blue', count: `${this.data.caseStudies.length} >` },
       { href: '#ctf-writeups', label: 'CTF Write-ups', code: 'WU', tone: 'tone-emerald', count: `${this.data.writeups.length} >` },
       { href: '#network-labs', label: 'Network Labs', code: 'NW', tone: 'tone-teal', count: '20+ >' },
       { href: '#skills-matrix', label: 'Skills Matrix', code: 'SK', tone: 'tone-indigo', count: `${this.data.skillGroups.length} >` },
-      { href: '#credentials', label: 'Certs & Honors', code: 'CR', tone: 'tone-amber', count: '8 >' },
+      { href: '#credentials', label: 'Certs & Honors', code: 'CR', tone: 'tone-coral', count: '8 >' },
     ];
     for (const cat of categories) {
       const a = createEl('a', 'sb-link');
@@ -369,7 +272,7 @@ export class PortfolioView {
     const { profile } = this.data;
     const grid = createEl('div', 'hero-workbench-grid');
 
-    // LEFT COLUMN
+    // LEFT COLUMN: Pure Portfolio Identity
     const left = createEl('div', 'hero-left');
 
     const badges = createEl('div', 'hero-badges');
@@ -381,135 +284,41 @@ export class PortfolioView {
 
     const h1 = createEl('h1', 'hero-mega-title');
     h1.append(
-      document.createTextNode('DETECT. INVESTIGATE.'),
+      document.createTextNode(profile.fullName.toUpperCase()),
       document.createElement('br'),
-      document.createTextNode('RIGHT IN YOUR '),
-      createEl('span', 'hl-gold', 'BROWSER.'),
+      document.createTextNode('SOC ANALYST '),
+      createEl('span', 'hl-gold', 'PORTFOLIO.'),
     );
     left.appendChild(h1);
 
-    left.appendChild(
-      createEl(
-        'p',
-        'hero-sub',
-        `${profile.fullName} — SOC Analyst Intern Portfolio. PCAP telemetry, digital forensics write-ups, and live client-side triage tools. Nothing leaves this device.`,
-      ),
+    left.appendChild(createEl('p', 'hero-sub', profile.careerObjective));
+
+    const metaStrip = createEl('div', 'hero-dir-bar');
+    metaStrip.append(
+      createEl('strong', '', 'FPT UNIVERSITY HCMC · INFORMATION ASSURANCE'),
+      createEl('span', 'muted-note', 'TOEFL ITP 517 · 3× MOS · 4× Coursera'),
     );
+    left.appendChild(metaStrip);
 
     const btnRow = createEl('div', 'hero-btn-row');
     const cvBtn = createEl('button', 'nb-btn nb-btn--gold', 'View 1-Page A4 CV');
     cvBtn.type = 'button';
     cvBtn.addEventListener('click', () => this.openCvModal(cvBtn));
 
-    const casesLink = createEl('a', 'nb-btn', 'Inspect Case Studies →');
+    const casesLink = createEl('a', 'nb-btn', 'Case Studies →');
     casesLink.href = '#case-studies';
 
+    const githubLink = createSafeLink(profile.links.github, 'nb-btn', 'GitHub ↗');
     const emailLink = createSafeLink(`mailto:${profile.email}`, 'nb-btn', 'Contact Me', { allowMailto: true });
-    btnRow.append(cvBtn, casesLink, emailLink);
+    btnRow.append(cvBtn, casesLink, githubLink, emailLink);
     left.appendChild(btnRow);
-
-    // YELLOW STRIPED INTERACTIVE DROPZONE
-    const dropCard = createEl('div', 'dropzone-card');
-    const dzTop = createEl('div', 'dropzone-top');
-    dzTop.append(createEl('span', 'dropzone-plus', '+'), createEl('span', 'dropzone-tag', 'UNIVERSAL SOC TRIAGE'));
-
-    dropCard.append(
-      dzTop,
-      createEl('h2', 'dropzone-title', 'DROP OR PASTE IOC / LOG / FILE'),
-      createEl('p', 'dropzone-desc', 'Computes SHA-256, magic bytes, Shannon entropy & extracts defanged IOCs locally.'),
-    );
-
-    const formats = createEl('div', 'format-chips');
-    for (const fmt of ['LOG', 'PCAP', 'HEX', 'BASE64', 'JSON', 'HASH', 'EVTX', 'PNG']) {
-      formats.appendChild(createEl('span', 'format-chip', fmt));
-    }
-    dropCard.appendChild(formats);
-
-    const fileInput = document.createElement('input');
-    fileInput.type = 'file';
-    fileInput.hidden = true;
-    fileInput.addEventListener('change', () => {
-      const f = fileInput.files?.[0];
-      if (f) {
-        this.triageLocalFile(f);
-      }
-      fileInput.value = '';
-    });
-
-    const dzActions = createEl('div', 'dropzone-actions');
-    const chooseBtn = createEl('button', 'nb-btn nb-btn--dark nb-btn--sm', 'Choose file');
-    chooseBtn.type = 'button';
-    chooseBtn.addEventListener('click', () => fileInput.click());
-
-    const pasteToggleBtn = createEl('button', 'nb-btn nb-btn--light nb-btn--sm', 'Paste Text / IOC');
-    pasteToggleBtn.type = 'button';
-    pasteToggleBtn.addEventListener('click', () => this.togglePasteBox(true));
-
-    const sampleBtn = createEl('button', 'nb-btn nb-btn--light nb-btn--sm', 'Load IAO202 Sample');
-    sampleBtn.type = 'button';
-    sampleBtn.addEventListener('click', () => {
-      this.togglePasteBox(true, this.data.socTools[0].sampleInput);
-      this.triageRawText(this.data.socTools[0].sampleInput, 'IAO202 Sample Log');
-    });
-
-    dzActions.append(
-      chooseBtn,
-      pasteToggleBtn,
-      sampleBtn,
-      createEl('span', 'dropzone-local-note', '○ NOTHING LEAVES THIS DEVICE'),
-    );
-    dropCard.append(fileInput, dzActions);
-
-    this.pasteBoxEl = createEl('div', 'dropzone-paste-area');
-    this.pasteBoxEl.hidden = true;
-    this.pasteTextareaEl = document.createElement('textarea');
-    this.pasteTextareaEl.className = 'dropzone-textarea';
-    this.pasteTextareaEl.placeholder = 'Paste raw log, URLs, IPs, domains, or SHA-256 hashes...';
-    const pasteBar = createEl('div', 'dropzone-actions');
-    const runTriageBtn = createEl('button', 'nb-btn nb-btn--gold nb-btn--sm', 'Analyze Locally →');
-    runTriageBtn.type = 'button';
-    runTriageBtn.addEventListener('click', () => {
-      this.triageRawText(this.pasteTextareaEl.value, 'Pasted Snippet');
-    });
-    const closePasteBtn = createEl('button', 'nb-btn nb-btn--sm', 'Hide');
-    closePasteBtn.type = 'button';
-    closePasteBtn.addEventListener('click', () => this.togglePasteBox(false));
-    pasteBar.append(runTriageBtn, closePasteBtn);
-    this.pasteBoxEl.append(this.pasteTextareaEl, pasteBar);
-    dropCard.appendChild(this.pasteBoxEl);
-
-    this.dropResultEl = createEl('div', 'dropzone-result');
-    this.dropResultEl.hidden = true;
-    dropCard.appendChild(this.dropResultEl);
-
-    // Drag & Drop handlers
-    for (const evName of ['dragenter', 'dragover']) {
-      dropCard.addEventListener(evName, (ev) => {
-        ev.preventDefault();
-        dropCard.classList.add('is-dragover');
-      });
-    }
-    for (const evName of ['dragleave', 'drop']) {
-      dropCard.addEventListener(evName, (ev) => {
-        ev.preventDefault();
-        dropCard.classList.remove('is-dragover');
-      });
-    }
-    dropCard.addEventListener('drop', (ev) => {
-      const f = ev.dataTransfer?.files?.[0];
-      if (f) {
-        this.triageLocalFile(f);
-      }
-    });
-
-    left.appendChild(dropCard);
 
     // 3 KPI Counters
     const kpis = createEl('div', 'kpi-strip');
     const kpiItems = [
       { label: 'CYLAB SOLVES', val: '88' },
       { label: 'CTF WRITE-UPS', val: '25+' },
-      { label: 'SERVER UPLOADS', val: '0' },
+      { label: 'PACKET TRACER LABS', val: '20+' },
     ];
     for (const k of kpiItems) {
       const box = createEl('div', 'kpi-box');
@@ -518,10 +327,10 @@ export class PortfolioView {
     }
     left.appendChild(kpis);
 
-    // RIGHT COLUMN: Dossier Module Grid (Sponsored-slots style)
+    // RIGHT COLUMN: Dossier Module Grid
     const right = createEl('div', 'hero-right');
     const bar = createEl('div', 'hero-dir-bar');
-    bar.append(createEl('strong', '', 'VERIFIED DOSSIER · FPTU SE211449'), createEl('span', 'muted-note', 'Jump directly to proof'));
+    bar.append(createEl('strong', '', 'VERIFIED PROOF · QUICK JUMP'), createEl('span', 'muted-note', 'Projects, CTF & Labs'));
     right.appendChild(bar);
 
     const dirGrid = createEl('div', 'dir-grid');
@@ -564,407 +373,6 @@ export class PortfolioView {
 
     grid.append(left, right);
     root.appendChild(grid);
-  }
-
-  togglePasteBox(open, prefill = null) {
-    if (!this.pasteBoxEl) {
-      return;
-    }
-    this.pasteBoxEl.hidden = !open;
-    if (open && this.pasteTextareaEl) {
-      if (prefill !== null) {
-        this.pasteTextareaEl.value = prefill;
-      }
-      this.pasteTextareaEl.focus();
-    }
-  }
-
-  async triageLocalFile(file) {
-    if (!this.dropResultEl) {
-      return;
-    }
-    const buf = await file.arrayBuffer();
-    const bytes = new Uint8Array(buf);
-    const [sha256, magic] = await Promise.all([
-      computeSha256Hex(buf),
-      Promise.resolve(detectMagicSignature(bytes)),
-    ]);
-
-    const lines = [
-      `FILE: ${file.name} (${file.size.toLocaleString()} bytes)`,
-      `MAGIC: ${magic.detectedType} [${magic.hexHeader || 'empty'}]`,
-      `SHA-256: ${sha256}`,
-    ];
-
-    // If small text/log file, also run IOC extraction locally
-    if (file.size <= 512 * 1024 && magic.detectedType.startsWith('Plaintext')) {
-      const text = new TextDecoder('utf-8', { fatal: false }).decode(bytes);
-      const iocs = extractAndDefangIocs(text);
-      lines.push(`IOCs FOUND: ${iocs.total} (${iocs.ips.length} IPs, ${iocs.domains.length} domains, ${iocs.urls.length} URLs)`);
-    }
-
-    this.dropResultEl.textContent = '';
-    for (const ln of lines) {
-      this.dropResultEl.appendChild(createEl('div', '', ln));
-    }
-    this.dropResultEl.hidden = false;
-    this.recordRecent(`file:${file.name}`, `${file.name} (${magic.detectedType})`, 'LOCAL TRIAGE');
-  }
-
-  triageRawText(rawText, label) {
-    if (!this.dropResultEl) {
-      return;
-    }
-    const text = String(rawText || '').trim();
-    if (!text) {
-      this.dropResultEl.textContent = 'Paste a log line, domain, or IOC snippet first.';
-      this.dropResultEl.hidden = false;
-      return;
-    }
-    const iocs = extractAndDefangIocs(text);
-    const firstToken = text.split(/\s+/)[0] || '';
-    const ent = computeShannonEntropy(firstToken);
-
-    this.dropResultEl.textContent = '';
-    this.dropResultEl.append(
-      createEl('div', '', `SOURCE: ${label} (${text.length} chars)`),
-      createEl('div', '', `DEFANGED IOCs (${iocs.total}): ${[...iocs.ips, ...iocs.domains, ...iocs.urls].slice(0, 4).join(' · ') || 'None detected'}`),
-      createEl('div', '', `FIRST TOKEN ENTROPY: ${ent.entropy} bits/char (len=${ent.length})${ent.flagged ? ' [FLAGGED: ' + ent.reasons.join(', ') + ']' : ''}`),
-    );
-    this.dropResultEl.hidden = false;
-    this.recordRecent('triage:snippet', `${label} (${iocs.total} IOCs)`, 'LOCAL TRIAGE');
-  }
-
-  renderSocWorkbench() {
-    const root = this.roots.workbenchRoot;
-    if (!root) {
-      return;
-    }
-    root.textContent = '';
-
-    const head = createEl('div', 'wb-sec-head');
-    const left = createEl('div');
-    left.append(
-      createEl('span', 'wb-eyebrow', 'QUICK ACTIONS · 100% CLIENT-SIDE SOC TOOLS'),
-      createEl('h2', 'wb-sec-title', 'Interactive Blue Team & DFIR Utilities'),
-      createEl(
-        'p',
-        'wb-sec-sub',
-        'Run real DFIR calculations directly in-browser (IOC defanging, IAO202 DNS entropy, C2 beacon CV, Base64/Hex/XOR decoding, and SHA-256 magic inspection).',
-      ),
-    );
-    head.appendChild(left);
-    root.appendChild(head);
-
-    const grid = createEl('div', 'quick-grid');
-    this.toolButtons.clear();
-
-    for (const tool of this.data.socTools) {
-      const cardBtn = createEl('div', tool.id === this.activeToolId ? 'quick-btn is-active' : 'quick-btn');
-      cardBtn.setAttribute('role', 'button');
-      cardBtn.tabIndex = 0;
-
-      const leftWrap = createEl('div', 'quick-btn__left');
-      leftWrap.append(
-        createEl('span', `icon-sq tone-${tool.tone}`, TOOL_CODES[tool.id] || 'TL'),
-        createEl('span', 'quick-btn__name', tool.shortLabel),
-      );
-
-      cardBtn.append(leftWrap, this.makeStarButton(tool.id, tool.shortLabel));
-      cardBtn.addEventListener('click', () => this.selectTool(tool.id));
-      cardBtn.addEventListener('keydown', (ev) => {
-        if (ev.key === 'Enter' || ev.key === ' ') {
-          ev.preventDefault();
-          this.selectTool(tool.id);
-        }
-      });
-
-      this.toolButtons.set(tool.id, cardBtn);
-      grid.appendChild(cardBtn);
-    }
-    root.appendChild(grid);
-
-    this.toolRunnerEl = createEl('div', 'tool-runner');
-    root.appendChild(this.toolRunnerEl);
-    this.renderActiveToolRunner();
-  }
-
-  selectTool(toolId) {
-    this.activeToolId = toolId;
-    for (const [id, btn] of this.toolButtons.entries()) {
-      btn.classList.toggle('is-active', id === toolId);
-    }
-    const tool = this.data.socTools.find((t) => t.id === toolId);
-    if (tool) {
-      this.recordRecent(tool.id, tool.name, 'SOC TOOL');
-    }
-    this.renderActiveToolRunner();
-  }
-
-  renderActiveToolRunner() {
-    if (!this.toolRunnerEl) {
-      return;
-    }
-    this.toolRunnerEl.textContent = '';
-
-    const tool = this.data.socTools.find((t) => t.id === this.activeToolId) || this.data.socTools[0];
-
-    const head = createEl('div', 'tool-runner__head');
-    const titles = createEl('div');
-    titles.append(
-      createEl('h3', 'tool-runner__title', tool.name),
-      createEl('p', 'tool-runner__desc', tool.description),
-    );
-    head.append(titles, createEl('span', 'mono-tag', 'CLIENT-SIDE ONLY'));
-    this.toolRunnerEl.appendChild(head);
-
-    if (tool.id === 'dfir-cmds') {
-      const list = createEl('div', 'mini-item-list');
-      for (const p of tool.presets) {
-        const row = createEl('div', 'tool-runner__head');
-        const label = createEl('strong', '', p.label);
-        const copyBtn = createEl('button', 'nb-btn nb-btn--sm', 'Copy Command');
-        copyBtn.type = 'button';
-        copyBtn.addEventListener('click', () => {
-          navigator.clipboard?.writeText(p.cmd);
-          copyBtn.textContent = 'Copied!';
-          setTimeout(() => {
-            copyBtn.textContent = 'Copy Command';
-          }, 1200);
-        });
-        row.append(label, copyBtn);
-        const pre = createEl('pre', 'tool-output', p.cmd);
-        list.append(row, pre);
-      }
-      this.toolRunnerEl.appendChild(list);
-      return;
-    }
-
-    if (tool.id === 'file-inspect') {
-      const controls = createEl('div', 'tool-runner__controls');
-      const fileInp = document.createElement('input');
-      fileInp.type = 'file';
-      fileInp.className = 'tool-input';
-      const out = createEl('pre', 'tool-output', 'Select any local file above to compute SHA-256 and magic-byte header locally.');
-      fileInp.addEventListener('change', async () => {
-        const f = fileInp.files?.[0];
-        if (!f) {
-          return;
-        }
-        const buf = await f.arrayBuffer();
-        const sha = await computeSha256Hex(buf);
-        const magic = detectMagicSignature(new Uint8Array(buf));
-        out.textContent = [
-          `File Name : ${f.name}`,
-          `Byte Size : ${f.size.toLocaleString()} bytes`,
-          `Signature : ${magic.detectedType}`,
-          `Header Hex: ${magic.hexHeader}`,
-          `SHA-256   : ${sha}`,
-        ].join('\n');
-      });
-      controls.appendChild(fileInp);
-      this.toolRunnerEl.append(controls, out);
-      return;
-    }
-
-    const inputEl = document.createElement('textarea');
-    inputEl.className = 'tool-textarea';
-    inputEl.value = tool.sampleInput || '';
-    const outputEl = createEl('pre', 'tool-output');
-
-    const controls = createEl('div', 'tool-runner__controls');
-    let modeSelect = null;
-    let keyInput = null;
-
-    if (tool.id === 'cyber-decode') {
-      modeSelect = document.createElement('select');
-      modeSelect.className = 'tool-select';
-      for (const [val, label] of [
-        ['xor', 'XOR Decrypt (Base64/Text)'],
-        ['base64-decode', 'Base64 Decode'],
-        ['base64-encode', 'Base64 Encode'],
-        ['hex-decode', 'Hex -> UTF-8'],
-        ['rot13', 'ROT13 Cipher'],
-        ['url-decode', 'URL Decode'],
-      ]) {
-        const opt = document.createElement('option');
-        opt.value = val;
-        opt.textContent = label;
-        modeSelect.appendChild(opt);
-      }
-      keyInput = document.createElement('input');
-      keyInput.type = 'text';
-      keyInput.className = 'tool-input';
-      keyInput.placeholder = 'XOR key (e.g. 43419304)';
-      keyInput.value = tool.sampleKey || '';
-      controls.append(modeSelect, keyInput);
-    }
-
-    const executeTool = () => {
-      const val = inputEl.value;
-      if (tool.id === 'ioc-defang') {
-        const res = extractAndDefangIocs(val);
-        outputEl.textContent = [
-          `Total Indicators: ${res.total}`,
-          `IPs     (${res.ips.length}): ${res.ips.join(', ') || '-'}`,
-          `Domains (${res.domains.length}): ${res.domains.join(', ') || '-'}`,
-          `URLs    (${res.urls.length}): ${res.urls.join(', ') || '-'}`,
-          `SHA-256 (${res.sha256.length}): ${res.sha256.join(', ') || '-'}`,
-          `MD5     (${res.md5.length}): ${res.md5.join(', ') || '-'}`,
-        ].join('\n');
-      } else if (tool.id === 'dns-entropy') {
-        const lines = val.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
-        outputEl.textContent = lines.length === 0
-          ? 'Enter domain/subdomain strings (one per line).'
-          : lines.map((line) => {
-              const r = computeShannonEntropy(line);
-              const badge = r.flagged ? `[FLAGGED: ${r.reasons.join(' + ')}]` : '[NORMAL]';
-              return `${badge} H=${r.entropy} bits/char · len=${r.length} · ${line}`;
-            }).join('\n');
-      } else if (tool.id === 'beacon-cv') {
-        const r = analyzeBeaconIntervals(val);
-        outputEl.textContent = r.error
-          ? `Error: ${r.error}`
-          : [
-              `Intervals Evaluated : ${r.count}`,
-              `Mean Δt             : ${r.mean} s`,
-              `Std Deviation (σ)   : ${r.std} s`,
-              `Coeff of Variation  : ${r.cv}`,
-              `Detection Verdict   : ${r.isPeriodicBeacon ? 'PERIODIC C2 BEACON DETECTED (CV < 0.01)' : 'Variable / Human-like Timing (CV >= 0.01)'}`,
-            ].join('\n');
-      } else if (tool.id === 'cyber-decode') {
-        outputEl.textContent = decodeTransform(modeSelect.value, val, keyInput.value);
-      }
-    };
-
-    const runBtn = createEl('button', 'nb-btn nb-btn--gold nb-btn--sm', 'Run Analysis');
-    runBtn.type = 'button';
-    runBtn.addEventListener('click', executeTool);
-
-    const sampleBtn = createEl('button', 'nb-btn nb-btn--sm', 'Reset Sample');
-    sampleBtn.type = 'button';
-    sampleBtn.addEventListener('click', () => {
-      inputEl.value = tool.sampleInput || '';
-      if (keyInput) {
-        keyInput.value = tool.sampleKey || '';
-      }
-      executeTool();
-    });
-
-    const copyOutBtn = createEl('button', 'nb-btn nb-btn--sm', 'Copy Result');
-    copyOutBtn.type = 'button';
-    copyOutBtn.addEventListener('click', () => {
-      navigator.clipboard?.writeText(outputEl.textContent || '');
-    });
-
-    controls.append(runBtn, sampleBtn, copyOutBtn);
-    inputEl.addEventListener('input', executeTool);
-    modeSelect?.addEventListener('change', executeTool);
-    keyInput?.addEventListener('input', executeTool);
-
-    this.toolRunnerEl.append(controls, inputEl, outputEl);
-    executeTool();
-  }
-
-  renderActivityStrip() {
-    const root = this.roots.activityRoot;
-    if (!root) {
-      return;
-    }
-    root.textContent = '';
-
-    const grid = createEl('div', 'activity-grid');
-
-    // Left: Recent Inspections
-    const recentBox = createEl('div', 'dashed-panel');
-    const rHead = createEl('div', 'wb-card__top');
-    rHead.append(createEl('span', 'wb-eyebrow', 'RECENT TRIAGE & INSPECTIONS'), createEl('span', 'muted-note', 'LOCAL BROWSER STATE'));
-    recentBox.appendChild(rHead);
-
-    if (this.recentItems.length === 0) {
-      recentBox.append(
-        createEl('strong', '', 'NOTHING INSPECTED YET'),
-        createEl(
-          'p',
-          'wb-card__sub',
-          'Local files you drop, SOC tools you run, and Case Studies or Write-ups you inspect appear here.',
-        ),
-      );
-    } else {
-      const list = createEl('div', 'mini-item-list');
-      for (const item of this.recentItems) {
-        const btn = createEl('button', 'mini-item-btn');
-        btn.type = 'button';
-        btn.append(createEl('span', '', item.title), createEl('span', 'mono-tag', item.kind));
-        btn.addEventListener('click', () => this.openItemById(item.id, btn));
-        list.appendChild(btn);
-      }
-      recentBox.appendChild(list);
-    }
-
-    // Right: Pinned Favorites
-    const favBox = createEl('div', 'solid-panel');
-    const fHead = createEl('div', 'wb-card__top');
-    fHead.append(createEl('span', 'wb-eyebrow', 'PINNED FAVORITES'), createEl('span', 'mono-tag', `${this.favorites.size} PINNED`));
-    favBox.appendChild(fHead);
-
-    if (this.favorites.size === 0) {
-      favBox.append(
-        createEl('strong', '', '☆ PIN YOUR FAVORITES'),
-        createEl('p', 'wb-card__sub', 'Tap ☆ on any SOC tool, Case Study, or Write-up to keep quick shortcuts pinned here.'),
-      );
-    } else {
-      const list = createEl('div', 'mini-item-list');
-      for (const id of this.favorites) {
-        const meta = this.resolveItemMeta(id);
-        if (!meta) {
-          continue;
-        }
-        const btn = createEl('button', 'mini-item-btn');
-        btn.type = 'button';
-        btn.append(createEl('span', '', `★ ${meta.title}`), createEl('span', 'mono-tag', meta.kind));
-        btn.addEventListener('click', () => this.openItemById(id, btn));
-        list.appendChild(btn);
-      }
-      favBox.appendChild(list);
-    }
-
-    grid.append(recentBox, favBox);
-    root.appendChild(grid);
-  }
-
-  resolveItemMeta(id) {
-    const tool = this.data.socTools.find((t) => t.id === id);
-    if (tool) {
-      return { title: tool.shortLabel, kind: 'TOOL' };
-    }
-    const cs = this.data.caseStudies.find((c) => c.id === id);
-    if (cs) {
-      return { title: cs.cvTitle || cs.title, kind: cs.id };
-    }
-    const wu = this.data.writeups.find((w) => w.id === id);
-    if (wu) {
-      return { title: wu.title, kind: wu.id };
-    }
-    return null;
-  }
-
-  openItemById(id, openerEl) {
-    const tool = this.data.socTools.find((t) => t.id === id);
-    if (tool) {
-      this.selectTool(tool.id);
-      document.getElementById('soc-workbench')?.scrollIntoView({ behavior: 'smooth' });
-      return;
-    }
-    const cs = this.data.caseStudies.find((c) => c.id === id);
-    if (cs) {
-      this.openCaseDetailModal(cs, openerEl);
-      return;
-    }
-    const wu = this.data.writeups.find((w) => w.id === id);
-    if (wu) {
-      this.openWriteupModal(wu, openerEl);
-    }
   }
 
   renderCaseStudiesSection() {
@@ -1020,10 +428,10 @@ export class PortfolioView {
       const card = createEl('article', 'wb-card');
 
       const top = createEl('div', 'wb-card__top');
-      top.append(createEl('span', 'mono-tag', `${cs.id} · ${cs.categoryLabel}`));
-      const topRight = createEl('div', 'wb-card__top-right');
-      topRight.append(createEl('span', 'muted-note', cs.timeframe), this.makeStarButton(cs.id, cs.id));
-      top.appendChild(topRight);
+      top.append(
+        createEl('span', 'mono-tag', `${cs.id} · ${cs.categoryLabel}`),
+        createEl('span', 'muted-note', cs.timeframe),
+      );
 
       card.append(
         top,
@@ -1130,7 +538,7 @@ export class PortfolioView {
     }
 
     if (filtered.length === 0) {
-      this.wuGridEl.appendChild(createEl('p', 'dashed-panel', `No write-ups matched "${this.wuSearchQuery}".`));
+      this.wuGridEl.appendChild(createEl('p', 'empty-box', `No write-ups matched "${this.wuSearchQuery}".`));
       return;
     }
 
@@ -1138,7 +546,6 @@ export class PortfolioView {
       const card = createEl('article', 'wb-card');
       const top = createEl('div', 'wb-card__top');
       top.append(createEl('span', 'mono-tag', `${wu.id} · ${wu.categoryLabel}`));
-      top.appendChild(this.makeStarButton(wu.id, wu.id));
 
       card.append(
         top,
@@ -1323,7 +730,7 @@ export class PortfolioView {
     const input = document.createElement('input');
     input.type = 'search';
     input.className = 'cmd-input';
-    input.placeholder = 'Jump to any SOC tool, Case Study, Write-up, or 1-Page CV...';
+    input.placeholder = 'Search Case Studies, CTF Write-ups, Labs, Skills, or 1-Page CV...';
     input.setAttribute('aria-label', 'Command palette search');
 
     const resultsEl = createEl('div', 'cmd-results');
@@ -1399,7 +806,6 @@ export class PortfolioView {
     if (!root) {
       return;
     }
-    this.recordRecent(cs.id, cs.cvTitle || cs.title, 'CASE STUDY');
     this.lastOpener = openerEl;
     root.textContent = '';
 
@@ -1455,7 +861,6 @@ export class PortfolioView {
     if (!root) {
       return;
     }
-    this.recordRecent(wu.id, wu.title, 'WRITE-UP');
     this.lastOpener = openerEl;
     root.textContent = '';
 

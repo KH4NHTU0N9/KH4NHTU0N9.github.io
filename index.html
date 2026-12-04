@@ -6,15 +6,15 @@
     <meta name="theme-color" content="#141414" />
     <meta
       name="description"
-      content="Tran Khanh Tuong (@KH4NHTU0N9) — Interactive SOC Analyst Portfolio, Browser-Local DFIR Workbench, CTF Write-ups & 1-Page A4 CV."
+      content="Tran Khanh Tuong (@KH4NHTU0N9) — SOC Analyst Intern & Information Security Portfolio. PCAP incident investigation, digital forensics write-ups, network labs & 1-Page A4 CV."
     />
-    <title>Tran Khanh Tuong (@KH4NHTU0N9) · Interactive SOC Workbench</title>
+    <title>Tran Khanh Tuong (@KH4NHTU0N9) · SOC Analyst Portfolio</title>
     <link
       rel="icon"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23141414'/%3E%3Crect x='12' y='12' width='17' height='17' rx='3' fill='%23e6c84f'/%3E%3Crect x='35' y='12' width='17' height='17' rx='3' fill='%2360a5fa'/%3E%3Crect x='12' y='35' width='17' height='17' rx='3' fill='%234ade80'/%3E%3Crect x='35' y='35' width='17' height='17' rx='3' fill='%23f87171'/%3E%3C/svg%3E"
     />
-    <link rel="stylesheet" href="./styles/portfolio.css?v=wb26" />
-    <link rel="stylesheet" href="./styles/cv-a4.css?v=wb26" />
+    <link rel="stylesheet" href="./styles/portfolio.css?v=pf26" />
+    <link rel="stylesheet" href="./styles/cv-a4.css?v=pf26" />
   </head>
   <body>
     <div id="wb-shell" class="wb-shell">
@@ -32,17 +32,14 @@
             >
               ☰
             </button>
-            <span class="wb-topbar__label">SOC WORKBENCH</span>
+            <span class="wb-topbar__label">PORTFOLIO</span>
             <span class="wb-topbar__sep" aria-hidden="true">|</span>
             <div class="wb-shortcuts">
               <button id="topbar-cmd-btn" type="button" class="wb-shortcut-btn">
-                <kbd>⌘</kbd><kbd>K</kbd> <span>search</span>
-              </button>
-              <button id="topbar-paste-btn" type="button" class="wb-shortcut-btn">
-                <kbd>⌘</kbd><kbd>V</kbd> <span>triage IOC</span>
+                <kbd>⌘</kbd><kbd>K</kbd> <span>search dossier</span>
               </button>
               <button id="topbar-cv-btn" type="button" class="wb-shortcut-btn">
-                <kbd>A4</kbd> <span>open CV</span>
+                <kbd>A4</kbd> <span>view CV</span>
               </button>
             </div>
           </div>
@@ -50,16 +47,14 @@
           <div class="wb-topbar__right">
             <span class="wb-local-pill">
               <span class="wb-local-dot" aria-hidden="true"></span>
-              LOCAL · ZERO UPLOAD
+              OPEN TO SOC ANALYST INTERN
             </span>
             <a href="./cv.html" class="wb-top-link">Print A4 CV ↗</a>
           </div>
         </header>
 
         <main class="wb-content">
-          <section id="hero-section" class="wb-section" aria-label="Interactive SOC Overview & Dropzone"></section>
-          <section id="soc-workbench" class="wb-section" aria-label="Quick Actions & Browser-Local SOC Tools"></section>
-          <section id="activity-strip" class="wb-section" aria-label="Recent Inspections and Pinned Favorites"></section>
+          <section id="hero-section" class="wb-section" aria-label="Profile Overview"></section>
           <section id="case-studies" class="wb-section" aria-label="Security Case Studies"></section>
           <section id="ctf-writeups" class="wb-section" aria-label="CTF Write-ups Archive"></section>
           <section id="network-labs" class="wb-section" aria-label="NWC303 Network Security Labs"></section>
@@ -67,7 +62,7 @@
           <section id="credentials" class="wb-section" aria-label="Education, Certifications and Activities"></section>
           <noscript>
             <p class="noscript-banner">
-              JavaScript is disabled. Open <a href="./cv.html">cv.html</a> or enable JavaScript to use the interactive SOC workbench and view write-ups.
+              JavaScript is disabled. Open <a href="./cv.html">cv.html</a> or enable JavaScript to view the interactive portfolio.
             </p>
           </noscript>
         </main>
@@ -89,6 +84,6 @@
     <div id="detail-modal" class="app-modal" role="dialog" aria-modal="true" hidden></div>
     <div id="cv-modal" class="app-modal app-modal--cv" role="dialog" aria-modal="true" hidden></div>
 
-    <script type="module" src="./src/main.js?v=wb26"></script>
+    <script type="module" src="./src/main.js?v=pf26"></script>
   </body>
 </html>
