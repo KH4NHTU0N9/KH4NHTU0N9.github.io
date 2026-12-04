@@ -1,6 +1,6 @@
-import { createEl, createSafeLink, isSafeExternalUrl } from '../utils/security.js';
-import { PORTFOLIO_DATA } from '../data/portfolioData.js';
-import { renderCvSheet } from './cvView.js';
+import { createEl, createSafeLink, isSafeExternalUrl } from '../utils/security.js?v=pf28';
+import { PORTFOLIO_DATA, getCertificateGalleryItems } from '../data/portfolioData.js?v=pf28';
+import { renderCvSheet } from './cvView.js?v=pf28';
 
 const CASE_CATEGORIES = [
   { id: 'all', label: 'All (6)' },
@@ -15,6 +15,12 @@ const WRITEUP_CATEGORIES = [
   { id: 'network', label: 'Network & Logs' },
   { id: 'steg', label: 'Steg & Binary' },
   { id: 'web', label: 'Web & Auth' },
+];
+
+const CERT_CATEGORIES = [
+  { id: 'all', label: 'All (7)' },
+  { id: 'coursera', label: 'Coursera (4)' },
+  { id: 'honor', label: 'FPTU Honors & Club (3)' },
 ];
 
 /**
@@ -46,6 +52,7 @@ export class PortfolioView {
 
     this.activeCaseCat = 'all';
     this.activeWuCat = 'all';
+    this.activeCertCat = 'all';
     this.wuSearchQuery = '';
     this.lastOpener = null;
 
@@ -54,6 +61,8 @@ export class PortfolioView {
     this.wuGridEl = null;
     this.wuCountEl = null;
     this.wuFilterButtons = new Map();
+    this.certGridEl = null;
+    this.certFilterButtons = new Map();
 
     this.renderSidebar();
     this.renderHero();
@@ -114,6 +123,14 @@ export class PortfolioView {
         action: () => this.openCvModal(document.body),
       },
     );
+    for (const cert of getCertificateGalleryItems(this.data)) {
+      entries.push({
+        id: cert.id,
+        title: `CERT: ${cert.title}`,
+        kind: `${cert.badge} · ${cert.date}`,
+        action: () => this.openCertificateModal(cert, document.body),
+      });
+    }
     return entries;
   }
 
@@ -641,6 +658,13 @@ export class PortfolioView {
     root.appendChild(grid);
   }
 
+  createCertPreviewButton(label, cert) {
+    const btn = createEl('button', 'inline-link-btn', label);
+    btn.type = 'button';
+    btn.addEventListener('click', () => this.openCertificateModal(cert, btn));
+    return btn;
+  }
+
   renderCredentialsSection() {
     const root = this.roots.credsRoot;
     if (!root) {
@@ -653,6 +677,7 @@ export class PortfolioView {
     left.append(
       createEl('span', 'wb-eyebrow', '05 // EDUCATION, CREDENTIALS & ACTIVITIES'),
       createEl('h2', 'wb-sec-title', 'Academic Honors, Certificates & Clubs'),
+      createEl('p', 'wb-sec-sub', 'Official FPT University merit awards, verified Coursera certificates, and extracurricular security activity.'),
     );
     head.appendChild(left);
     root.appendChild(head);
@@ -671,7 +696,13 @@ export class PortfolioView {
     const hList = createEl('ul', 'cred-list');
     for (const h of [...credentials.honors, ...credentials.languageAndOffice]) {
       const li = createEl('li', 'cred-item');
-      li.append(createEl('strong', '', h.title), createEl('span', 'cred-item__meta', `${h.issuer} · ${h.date}`));
+      if (h.imagePath) {
+        const row = createEl('div', 'cred-item__row');
+        row.append(createEl('strong', '', h.title), this.createCertPreviewButton('Cert', h));
+        li.append(row, createEl('span', 'cred-item__meta', `${h.issuer} · ${h.date}`));
+      } else {
+        li.append(createEl('strong', '', h.title), createEl('span', 'cred-item__meta', `${h.issuer} · ${h.date}`));
+      }
       hList.appendChild(li);
     }
     edu.appendChild(hList);
@@ -686,7 +717,12 @@ export class PortfolioView {
     for (const c of credentials.coursera) {
       const li = createEl('li', 'cred-item');
       const row = createEl('div', 'cred-item__row');
-      row.append(createEl('strong', '', c.title), createSafeLink(c.verifyUrl, 'inline-link', 'Verify ↗'));
+      const links = createEl('span', 'cred-row-actions');
+      links.append(
+        this.createCertPreviewButton('Cert', c),
+        createSafeLink(c.verifyUrl, 'inline-link', 'Verify ↗'),
+      );
+      row.append(createEl('strong', '', c.title), links);
       li.append(row, createEl('span', 'cred-item__meta', `${c.issuer} · ${c.date}`));
       cList.appendChild(li);
     }
@@ -705,6 +741,8 @@ export class PortfolioView {
       row.append(createEl('strong', '', act.title));
       if (act.url && isSafeExternalUrl(act.url)) {
         row.appendChild(createSafeLink(act.url, 'inline-link', 'Profile ↗'));
+      } else if (act.cert?.imagePath) {
+        row.appendChild(this.createCertPreviewButton('Cert', act.cert));
       }
       li.append(row, createEl('span', 'cred-item__meta', `${act.role} · ${act.date}`));
       aList.appendChild(li);
@@ -713,6 +751,103 @@ export class PortfolioView {
 
     grid.append(edu, certs, acts);
     root.appendChild(grid);
+
+    // Visual Certificate Showcase Gallery
+    const galleryBlock = createEl('div', 'cert-gallery-block');
+    const galleryHead = createEl('div', 'wb-sec-head cert-gallery-head');
+    const galleryLeft = createEl('div');
+    galleryLeft.append(
+      createEl('span', 'wb-eyebrow', 'ATTACHED CERTIFICATE SCANS · CLICK ANY CARD TO INSPECT'),
+      createEl('h3', 'cert-gallery-title', 'Verified Certificate Gallery (7)'),
+    );
+    const filters = createEl('div', 'filter-pills');
+    this.certFilterButtons.clear();
+    for (const cat of CERT_CATEGORIES) {
+      const btn = createEl('button', 'filter-pill', cat.label);
+      btn.type = 'button';
+      btn.addEventListener('click', () => this.filterCertificates(cat.id));
+      this.certFilterButtons.set(cat.id, btn);
+      filters.appendChild(btn);
+    }
+    galleryHead.append(galleryLeft, filters);
+
+    this.certGridEl = createEl('div', 'cards-grid cards-grid--3 cert-gallery-grid');
+    galleryBlock.append(galleryHead, this.certGridEl);
+    root.appendChild(galleryBlock);
+    this.filterCertificates('all');
+  }
+
+  filterCertificates(categoryId) {
+    this.activeCertCat = categoryId;
+    for (const [id, btn] of this.certFilterButtons.entries()) {
+      const active = id === categoryId;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-pressed', String(active));
+    }
+    if (!this.certGridEl) {
+      return;
+    }
+    this.certGridEl.textContent = '';
+
+    const allCerts = getCertificateGalleryItems(this.data);
+    const items = categoryId === 'all' ? allCerts : allCerts.filter((c) => c.category === categoryId);
+
+    for (const cert of items) {
+      const card = createEl('article', 'wb-card cert-card');
+
+      const top = createEl('div', 'wb-card__top');
+      top.append(createEl('span', 'mono-tag', cert.badge), createEl('span', 'muted-note', cert.date));
+      card.appendChild(top);
+
+      if (isSafeExternalUrl(cert.imagePath, { allowRelativeAsset: true })) {
+        const thumbBtn = createEl('button', 'cert-thumb-btn');
+        thumbBtn.type = 'button';
+        thumbBtn.setAttribute('aria-label', `Preview ${cert.title}`);
+        thumbBtn.addEventListener('click', () => this.openCertificateModal(cert, thumbBtn));
+
+        const img = document.createElement('img');
+        img.className = 'cert-thumb-img';
+        img.src = cert.imagePath;
+        img.alt = `${cert.title} certificate preview`;
+        img.loading = 'lazy';
+        img.decoding = 'async';
+
+        thumbBtn.append(img, createEl('span', 'cert-zoom-badge', 'Inspect ↗'));
+        card.appendChild(thumbBtn);
+      }
+
+      card.append(
+        createEl('h4', 'wb-card__title cert-card__title', cert.title),
+        createEl('p', 'wb-card__sub', cert.issuer),
+      );
+
+      const foot = createEl('div', 'wb-card__foot');
+      const inspectBtn = createEl('button', 'nb-btn nb-btn--sm nb-btn--gold', 'Full Preview');
+      inspectBtn.type = 'button';
+      inspectBtn.addEventListener('click', () => this.openCertificateModal(cert, inspectBtn));
+      foot.appendChild(inspectBtn);
+
+      const links = createEl('div', 'cert-foot-links');
+      if (cert.pdfPath && isSafeExternalUrl(cert.pdfPath, { allowRelativeAsset: true })) {
+        links.appendChild(
+          createSafeLink(cert.pdfPath, 'inline-link', 'PDF ↗', {
+            allowRelativeAsset: true,
+            openInNewTab: true,
+          }),
+        );
+      }
+      if (cert.verifyUrl && isSafeExternalUrl(cert.verifyUrl)) {
+        links.appendChild(createSafeLink(cert.verifyUrl, 'inline-link', 'Verify ↗'));
+      }
+      if (links.childElementCount > 0) {
+        foot.appendChild(links);
+      } else {
+        foot.appendChild(createEl('span', 'muted-note', 'High-Res JPG'));
+      }
+
+      card.appendChild(foot);
+      this.certGridEl.appendChild(card);
+    }
   }
 
   openCommandPalette() {
@@ -899,6 +1034,69 @@ export class PortfolioView {
     body.appendChild(createEl('p', 'modal-takeaway', wu.takeaway));
 
     dialog.append(head, body);
+    root.append(backdrop, dialog);
+    root.hidden = false;
+    document.body.classList.add('is-modal-open');
+    closeBtn.focus();
+  }
+
+  openCertificateModal(cert, openerEl) {
+    const root = this.roots.detailModalRoot;
+    if (!root) {
+      return;
+    }
+    this.lastOpener = openerEl;
+    root.textContent = '';
+
+    const backdrop = createEl('div', 'modal-backdrop');
+    backdrop.addEventListener('click', () => this.closeDetailModal());
+
+    const dialog = createEl('div', 'modal-panel modal-panel--cert');
+    const head = createEl('div', 'modal-head');
+    const titleGroup = createEl('div');
+    titleGroup.append(
+      createEl('span', 'wb-eyebrow', `${cert.badge} · ${cert.date}`),
+      createEl('h2', 'modal-title', cert.title),
+      createEl('p', 'wb-card__sub', cert.issuer),
+    );
+    const closeBtn = createEl('button', 'nb-btn nb-btn--sm', '✕ Close');
+    closeBtn.type = 'button';
+    closeBtn.addEventListener('click', () => this.closeDetailModal());
+    head.append(titleGroup, closeBtn);
+
+    const frame = createEl('div', 'cert-modal-frame');
+    if (isSafeExternalUrl(cert.imagePath, { allowRelativeAsset: true })) {
+      const img = document.createElement('img');
+      img.className = 'cert-modal-img';
+      img.src = cert.imagePath;
+      img.alt = `${cert.title} full certificate preview`;
+      img.decoding = 'async';
+      frame.appendChild(img);
+    }
+
+    const foot = createEl('div', 'wb-card__foot cert-modal-foot');
+    const actionRow = createEl('div', 'cert-foot-links');
+    if (cert.pdfPath && isSafeExternalUrl(cert.pdfPath, { allowRelativeAsset: true })) {
+      actionRow.appendChild(
+        createSafeLink(cert.pdfPath, 'nb-btn nb-btn--sm nb-btn--gold', 'Open Original PDF ↗', {
+          allowRelativeAsset: true,
+          openInNewTab: true,
+        }),
+      );
+    } else if (cert.imagePath && isSafeExternalUrl(cert.imagePath, { allowRelativeAsset: true })) {
+      actionRow.appendChild(
+        createSafeLink(cert.imagePath, 'nb-btn nb-btn--sm nb-btn--gold', 'Open Full Image ↗', {
+          allowRelativeAsset: true,
+          openInNewTab: true,
+        }),
+      );
+    }
+    if (cert.verifyUrl && isSafeExternalUrl(cert.verifyUrl)) {
+      actionRow.appendChild(createSafeLink(cert.verifyUrl, 'nb-btn nb-btn--sm', 'Verify on Coursera ↗'));
+    }
+    foot.append(createEl('span', 'muted-note', 'Press Esc or click outside to close'), actionRow);
+
+    dialog.append(head, frame, foot);
     root.append(backdrop, dialog);
     root.hidden = false;
     document.body.classList.add('is-modal-open');

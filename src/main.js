@@ -1,6 +1,6 @@
-import { PORTFOLIO_DATA } from './data/portfolioData.js';
-import { PortfolioView } from './ui/portfolioView.js';
-import { renderCvSheet } from './ui/cvView.js';
+import { PORTFOLIO_DATA } from './data/portfolioData.js?v=pf28';
+import { PortfolioView } from './ui/portfolioView.js?v=pf28';
+import { renderCvSheet } from './ui/cvView.js?v=pf28';
 
 /**
  * Sets up scroll-based active highlighting on sidebar section links.
