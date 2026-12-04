@@ -24,6 +24,7 @@ test('no innerHTML assignment exists in src modules', () => {
     'src/utils/security.js',
     'src/data/portfolioData.js',
     'src/ui/cvView.js',
+    'src/ui/motionEngine.js',
     'src/ui/portfolioView.js',
   ];
   for (const rel of srcFiles) {
@@ -41,5 +42,94 @@ test('template markdown files exist and are non-empty', () => {
     const full = path.join(ROOT, tpl);
     assert.equal(fs.existsSync(full), true, `Missing template: ${tpl}`);
     assert.ok(fs.readFileSync(full, 'utf8').length > 200, `Template too short: ${tpl}`);
+  }
+});
+
+test('PortfolioView renders all one-page sections and modals without runtime errors', async () => {
+  function createStubNode(tag = 'div') {
+    const node = {
+      tagName: String(tag).toUpperCase(),
+      className: '',
+      children: [],
+      attributes: {},
+      style: { setProperty() {}, removeProperty() {} },
+      classList: {
+        _set: new Set(),
+        add(c) { this._set.add(c); },
+        remove(c) { this._set.delete(c); },
+        toggle(c, force) {
+          const next = force === undefined ? !this._set.has(c) : Boolean(force);
+          if (next) this._set.add(c); else this._set.delete(c);
+          return next;
+        },
+        contains(c) { return this._set.has(c); },
+      },
+      hidden: false,
+      _text: '',
+      get textContent() { return this._text; },
+      set textContent(v) {
+        this._text = String(v ?? '');
+        if (this._text === '') this.children = [];
+      },
+      get childElementCount() { return this.children.length; },
+      append(...nodes) { this.children.push(...nodes); },
+      appendChild(n) { this.children.push(n); return n; },
+      setAttribute(k, v) { this.attributes[k] = String(v); },
+      getAttribute(k) { return this.attributes[k] ?? null; },
+      addEventListener() {},
+      querySelectorAll() { return []; },
+      focus() {},
+    };
+    return node;
+  }
+
+  const prevDocument = globalThis.document;
+  const prevWindow = globalThis.window;
+  globalThis.window = {
+    matchMedia: () => ({ matches: false }),
+    setInterval: () => 0,
+    clearInterval() {},
+    setTimeout: () => 0,
+  };
+  globalThis.document = {
+    body: createStubNode('body'),
+    hidden: false,
+    createElement: (tag) => createStubNode(tag),
+    createTextNode: (txt) => ({ textContent: String(txt) }),
+    addEventListener() {},
+    querySelectorAll: () => [],
+  };
+
+  try {
+    const { PortfolioView } = await import('../src/ui/portfolioView.js?v=pf32');
+    const roots = {
+      heroRoot: createStubNode('section'),
+      projectsRoot: createStubNode('section'),
+      writeupsRoot: createStubNode('section'),
+      credsRoot: createStubNode('section'),
+      contactRoot: createStubNode('section'),
+      cmdModalRoot: createStubNode('div'),
+      detailModalRoot: createStubNode('div'),
+      cvModalRoot: createStubNode('div'),
+    };
+    const view = new PortfolioView(roots);
+    assert.equal(view.caseGridEl.children.length, 6);
+    assert.equal(view.wuGridEl.children.length, 12);
+    assert.equal(view.certGridEl.children.length, 7);
+    assert.ok(roots.projectsRoot.children.length > 0);
+    assert.ok(roots.contactRoot.children.length > 0);
+    assert.ok(view.buildSearchIndex().length >= 25);
+
+    view.filterCaseStudies('soc');
+    assert.equal(view.caseGridEl.children.length, 1);
+
+    view.filterCertificates('coursera');
+    assert.equal(view.certGridEl.children.length, 4);
+
+    view.openCertificateModal(view.data.credentials.honors[0], roots.credsRoot);
+    assert.equal(roots.detailModalRoot.hidden, false);
+  } finally {
+    globalThis.document = prevDocument;
+    globalThis.window = prevWindow;
   }
 });

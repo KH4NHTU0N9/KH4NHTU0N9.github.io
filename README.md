@@ -4,10 +4,10 @@ Personal Information Security & SOC Analyst portfolio (`https://kh4nhtu0n9.githu
 
 ## Key Features
 
-- **SOC Analyst Portfolio (`index.html`):**
-  - **Sidebar + `⌘K` Command Palette:** Persistent collapsible sidebar (`Overview`, `Case Studies`, `CTF Write-ups`, `Network Labs`, `Skills Matrix`, `Certs & Honors`) and keyboard-driven `⌘K` search across the full portfolio and CV.
-  - **Overview & Verified Dossier Quick-Jump:** Clean portfolio hero highlighting FPTU Information Assurance (`GPA 8.57`, `88` CyLab solves, `25+` write-ups, `20+` Packet Tracer labs) alongside a 2-column quick-jump dossier grid.
-  - **Case Studies (`01`), CTF Write-ups (`02`), NWC303 Labs (`03`), Skills & Credentials (`04`–`05`):** Filterable cards with interactive evidence & walkthrough modals.
+- **One-Page Editorial SOC Portfolio (`index.html`):**
+  - **Fixed 4-Section Scroll-Spy Navbar + Dark/Light Mode:** Sticky top header (`Projects`, `Write-ups`, `Skills & Certs`, `Contact`) with automatic active highlight on scroll, `⌘K` Command Palette, and Dark/Light theme switcher.
+  - **Minimal Typography & Motion System (`Space Grotesk` + `Inter`, Signal Lime accent):** Hero line reveal & role ticker, desktop custom precision cursor & magnetic CTAs, scroll-triggered reveals & KPI counters, horizontal tool marquee, and Problem -> Approach -> Outcome storytelling project cards.
+  - **WebP Certificate Gallery (`assets/certs/`) & Modals:** Filterable `All (7)` / `Coursera (4)` / `FPTU Honors & Club (3)` certificate previews in WebP format with full-size lightbox inspection and original PDF links.
 - **Standalone & Modal 1-Page A4 CV (`cv.html`):**
   - Rendered from the same single source of truth (`src/data/portfolioData.js` + `src/ui/cvView.js`).
   - Formatted specifically for `@page { size: A4 portrait }` print-to-PDF export on **one clean A4 page** with ATS-friendly typography.

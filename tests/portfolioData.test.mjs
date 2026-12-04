@@ -17,7 +17,7 @@ test('isSafeExternalUrl enforces strict protocol allowlist', () => {
   assert.equal(isSafeExternalUrl('tel:+84901776487', { allowTel: true }), true);
   assert.equal(isSafeExternalUrl('./cv.html', { allowRelativeHtml: true }), true);
   assert.equal(isSafeExternalUrl('../etc/passwd', { allowRelativeHtml: true }), false);
-  assert.equal(isSafeExternalUrl('./assets/certs/fptu-honorable-summer-2026.jpg', { allowRelativeAsset: true }), true);
+  assert.equal(isSafeExternalUrl('./assets/certs/fptu-honorable-summer-2026.webp', { allowRelativeAsset: true }), true);
   assert.equal(isSafeExternalUrl('./assets/certs/../secret.pdf', { allowRelativeAsset: true }), false);
 });
 
@@ -62,6 +62,20 @@ test('all embedded URLs, case studies, write-ups, and Coursera certs pass valida
     assert.ok(wu.tools.length >= 2, wu.id);
     assert.ok(wu.steps.length >= 3, wu.id);
     assert.ok(wu.takeaway.length > 20, wu.id);
+  }
+
+  assert.equal(PORTFOLIO_DATA.nwcLabs.length, 4);
+  for (const track of PORTFOLIO_DATA.nwcLabs) {
+    assert.equal(typeof track.track, 'string');
+    assert.equal(typeof track.count, 'string');
+    assert.ok(Array.isArray(track.items) && track.items.length >= 4, track.track);
+  }
+
+  assert.equal(PORTFOLIO_DATA.skillGroups.length, 4);
+  for (const grp of PORTFOLIO_DATA.skillGroups) {
+    assert.equal(typeof grp.badge, 'string');
+    assert.equal(typeof grp.title, 'string');
+    assert.ok(Array.isArray(grp.items) && grp.items.length >= 4, grp.id);
   }
 });
 
