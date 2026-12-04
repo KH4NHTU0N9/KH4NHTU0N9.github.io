@@ -7,7 +7,7 @@ Personal Information Security & SOC Analyst portfolio (`https://kh4nhtu0n9.githu
 - **One-Page Editorial SOC Portfolio (`index.html`):**
   - **Fixed 4-Section Scroll-Spy Navbar + Dark/Light Mode:** Sticky top header (`Projects`, `Write-ups`, `Skills & Certs`, `Contact`) with automatic active highlight on scroll, `⌘K` Command Palette, and Dark/Light theme switcher.
   - **Minimal Typography & Motion System (`Space Grotesk` + `Inter`, Signal Lime accent):** Hero line reveal & role ticker, desktop custom precision cursor & magnetic CTAs, scroll-triggered reveals & KPI counters, horizontal tool marquee, and Problem -> Approach -> Outcome storytelling project cards.
-  - **WebP Certificate Gallery (`assets/certs/`) & Modals:** Filterable `All (7)` / `Coursera (4)` / `FPTU Honors & Club (3)` certificate previews in WebP format with full-size lightbox inspection and original PDF links.
+  - **WebP Certificate Gallery (`assets/certs/`) & Modals:** Filterable `All (10)` / `Cisco / Credly (3)` / `Coursera (4)` / `FPTU Honors & Club (3)` certificate previews (`CyberOps Associate`, `2× CCNA`, `4× Coursera`, `2× Honorable Student`, `FIA`) in WebP format with full-size lightbox inspection, Credly/Coursera verify links, and original PDF downloads.
 - **Standalone & Modal 1-Page A4 CV (`cv.html`):**
   - Rendered from the same single source of truth (`src/data/portfolioData.js` + `src/ui/cvView.js`).
   - Formatted specifically for `@page { size: A4 portrait }` print-to-PDF export on **one clean A4 page** with ATS-friendly typography.
@@ -35,4 +35,4 @@ python3 -m http.server 8080
 - `case-studies/`: Detailed Markdown case studies (`IAO202`, `OSG203`, `RTL8720DN`, `NWC204`, `IOT102`, `ShieldURL`).
 - `writeups/`: 12 structured DFIR, Network, Steganography, and Web CTF write-ups (`WU-01`..`WU-12`).
 - `labs/`: [NWC303 Cisco Packet Tracer Lab Matrix](labs/nwc303-network-security-labs.md).
-- `assets/certs/`: Verified FPTU Honorable Student merit certificates, Coursera certificates (PDF + rendered JPG previews), and FIA Club participation certificate.
+- `assets/certs/`: Verified Cisco Networking Academy (`CyberOps Associate`, `2× CCNA`), FPTU Honorable Student merit certificates, Coursera certificates (PDF + WebP previews), and FIA Club participation certificate.

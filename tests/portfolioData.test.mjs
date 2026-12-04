@@ -30,12 +30,15 @@ test('all embedded URLs, case studies, write-ups, and Coursera certs pass valida
   assert.equal(isSafeExternalUrl(links.tryhackme), true);
   assert.equal(isSafeExternalUrl(links.telegram), true);
 
+  for (const cert of PORTFOLIO_DATA.credentials.cisco) {
+    assert.equal(isSafeExternalUrl(cert.verifyUrl), true, cert.title);
+  }
   for (const cert of PORTFOLIO_DATA.credentials.coursera) {
     assert.equal(isSafeExternalUrl(cert.verifyUrl), true, cert.title);
   }
 
   const gallery = getCertificateGalleryItems(PORTFOLIO_DATA);
-  assert.equal(gallery.length, 7);
+  assert.equal(gallery.length, 10);
   for (const cert of gallery) {
     assert.equal(isSafeExternalUrl(cert.imagePath, { allowRelativeAsset: true }), true, cert.id);
     assert.equal(fs.existsSync(path.join(ROOT, cert.imagePath)), true, `Missing cert image: ${cert.imagePath}`);

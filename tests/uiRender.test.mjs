@@ -101,7 +101,7 @@ test('PortfolioView renders all one-page sections and modals without runtime err
   };
 
   try {
-    const { PortfolioView } = await import('../src/ui/portfolioView.js?v=pf32');
+    const { PortfolioView } = await import('../src/ui/portfolioView.js?v=pf33');
     const roots = {
       heroRoot: createStubNode('section'),
       projectsRoot: createStubNode('section'),
@@ -115,18 +115,21 @@ test('PortfolioView renders all one-page sections and modals without runtime err
     const view = new PortfolioView(roots);
     assert.equal(view.caseGridEl.children.length, 6);
     assert.equal(view.wuGridEl.children.length, 12);
-    assert.equal(view.certGridEl.children.length, 7);
+    assert.equal(view.certGridEl.children.length, 10);
     assert.ok(roots.projectsRoot.children.length > 0);
     assert.ok(roots.contactRoot.children.length > 0);
-    assert.ok(view.buildSearchIndex().length >= 25);
+    assert.ok(view.buildSearchIndex().length >= 28);
 
     view.filterCaseStudies('soc');
     assert.equal(view.caseGridEl.children.length, 1);
 
+    view.filterCertificates('cisco');
+    assert.equal(view.certGridEl.children.length, 3);
+
     view.filterCertificates('coursera');
     assert.equal(view.certGridEl.children.length, 4);
 
-    view.openCertificateModal(view.data.credentials.honors[0], roots.credsRoot);
+    view.openCertificateModal(view.data.credentials.cisco[0], roots.credsRoot);
     assert.equal(roots.detailModalRoot.hidden, false);
   } finally {
     globalThis.document = prevDocument;
