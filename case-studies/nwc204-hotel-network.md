@@ -1,8 +1,8 @@
-# CASE-04 — Enterprise Hotel Network (NWC204) & NWC303 Security Labs
+# CASE-04 — Enterprise Hotel Network & Switch Security Labs
 
 - **Subtitle:** VLSM Multi-Site Topology, Switch Hardening, WPA2-Enterprise & AAA
 - **Track:** Network Security
-- **Role:** Team Lead (NWC204) & Sole Lab Implementer (NWC303)
+- **Role:** Network Team Lead & Sole Lab Implementer
 - **Timeframe:** Aug – Nov 2026
 - **Repository:** https://github.com/KH4NHTU0N9/FU_NWC202-PROJECT-HOTEL-NETWORK-SYSTEM-DESIGN
 

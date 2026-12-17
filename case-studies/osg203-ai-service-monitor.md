@@ -1,6 +1,6 @@
 # CASE-02 — AI Service Monitor v3.0 — Linux Auto-Healing & Log RCA
 
-- **Subtitle:** FU_OSG203 · CentOS 10 Systemd Watchdog & Real-Time Log Triage
+- **Subtitle:** CentOS 10 Systemd Watchdog & Real-Time Log Triage
 - **Track:** Linux & Automation
 - **Role:** Systems & Automation Engineer
 - **Timeframe:** Jul 2026

@@ -101,7 +101,7 @@ test('PortfolioView renders all one-page sections and modals without runtime err
   };
 
   try {
-    const { PortfolioView } = await import('../src/ui/portfolioView.js?v=pf39');
+    const { PortfolioView } = await import('../src/ui/portfolioView.js?v=pf40');
     const roots = {
       aboutRoot: createStubNode('section'),
       projectsRoot: createStubNode('section'),

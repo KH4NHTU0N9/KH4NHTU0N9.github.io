@@ -1,7 +1,7 @@
-import { PORTFOLIO_DATA } from './data/portfolioData.js?v=pf39';
-import { PortfolioView } from './ui/portfolioView.js?v=pf39';
-import { renderCvSheet } from './ui/cvView.js?v=pf39';
-import { initThemeToggle, bindTopNavScrollSpy } from './ui/motionEngine.js?v=pf39';
+import { PORTFOLIO_DATA } from './data/portfolioData.js?v=pf40';
+import { PortfolioView } from './ui/portfolioView.js?v=pf40';
+import { renderCvSheet } from './ui/cvView.js?v=pf40';
+import { initThemeToggle, bindTopNavScrollSpy } from './ui/motionEngine.js?v=pf40';
 
 /**
  * Sets up mobile navigation menu toggle with Escape and outside dismissal.

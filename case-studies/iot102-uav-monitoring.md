@@ -1,6 +1,6 @@
 # CASE-05 — UAV Real-Time Environmental Monitoring & Telemetry Station
 
-- **Subtitle:** FPTU IOT102 Group 03 (91% Contribution) · IEEE Technical Paper & Web GCS
+- **Subtitle:** Group 03 (91% Contribution) · IEEE Technical Paper & Web GCS
 - **Track:** UAV & IoT Systems
 - **Role:** Project Lead (91% — Hardware, Firmware, System Design, Web GCS)
 - **Timeframe:** Jul 2026

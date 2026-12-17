@@ -52,7 +52,14 @@ test('all embedded URLs, case studies, write-ups, and Coursera certs pass valida
     }
   }
 
+  const courseCodeRe = /\b(IAO202|OSG203|NWC204|NWC303|IOT102|NWC202)\b/i;
   for (const cs of PORTFOLIO_DATA.caseStudies) {
+    assert.equal(courseCodeRe.test(cs.title), false, `${cs.id}.title should omit course code`);
+    if (cs.cvTitle) {
+      assert.equal(courseCodeRe.test(cs.cvTitle), false, `${cs.id}.cvTitle should omit course code`);
+    }
+    assert.equal(courseCodeRe.test(cs.subtitle), false, `${cs.id}.subtitle should omit course code`);
+    assert.equal(courseCodeRe.test(cs.role), false, `${cs.id}.role should omit course code`);
     assert.ok(cs.cvFormula.context.length > 30, cs.id);
     assert.ok(cs.cvFormula.tools.length > 10, cs.id);
     assert.ok(cs.cvFormula.result.length > 30, cs.id);

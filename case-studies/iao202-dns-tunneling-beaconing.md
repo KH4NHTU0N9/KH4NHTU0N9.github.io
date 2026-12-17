@@ -1,6 +1,6 @@
 # CASE-01 — Incident Investigation: DNS Tunneling & HTTP C2 Beaconing
 
-- **Subtitle:** FPTU IAO202 Group 07 · Lab Architecture, PCAP Telemetry & IR Playbook
+- **Subtitle:** Group 07 · Lab Architecture, PCAP Telemetry & IR Playbook
 - **Track:** SOC & DFIR
 - **Role:** Team Lead – Lab Setup & Quantitative Investigation
 - **Timeframe:** Oct – Nov 2026

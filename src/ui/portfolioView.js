@@ -1,7 +1,7 @@
-import { createEl, createSafeLink, isSafeExternalUrl } from '../utils/security.js?v=pf39';
-import { PORTFOLIO_DATA, getCertificateGalleryItems } from '../data/portfolioData.js?v=pf39';
-import { renderCvSheet } from './cvView.js?v=pf39';
-import { ScrollRevealEngine } from './motionEngine.js?v=pf39';
+import { createEl, createSafeLink, isSafeExternalUrl } from '../utils/security.js?v=pf40';
+import { PORTFOLIO_DATA, getCertificateGalleryItems } from '../data/portfolioData.js?v=pf40';
+import { renderCvSheet } from './cvView.js?v=pf40';
+import { ScrollRevealEngine } from './motionEngine.js?v=pf40';
 
 const CASE_CATEGORIES = [
   { id: 'all', label: 'All (6)' },
@@ -52,7 +52,7 @@ const MILESTONES = Object.freeze([
   },
   {
     date: 'Jul 2026',
-    text: 'Co-authored IEEE technical report on UAV environmental telemetry (IOT102, 91% contribution) & RTL8720DN firmware CWE audit (355 ASan tests).',
+    text: 'Co-authored IEEE technical report on UAV environmental telemetry (91% contribution) & RTL8720DN firmware CWE audit (355 ASan tests).',
     href: 'https://github.com/KH4NHTU0N9/RLT8720dn-MULTI-ATTACK-TOOLS-FOR-WIFI-AND-BLUETOOTH',
     linkLabel: 'GitHub ↗',
   },
@@ -171,7 +171,7 @@ export class PortfolioView {
     entries.push(
       {
         id: 'network-labs',
-        title: 'NWC303 Cisco Packet Tracer Security Labs (20+)',
+        title: 'Cisco Packet Tracer Security Labs (20+)',
         kind: 'Labs',
         action: () => document.getElementById('nwc-labs-block')?.scrollIntoView({ behavior: 'smooth' }),
       },
@@ -224,7 +224,7 @@ export class PortfolioView {
     desc.append(
       document.createTextNode(`${profile.degree}, `),
       createEl('span', 'accent-inline', profile.university),
-      document.createTextNode(` · ${profile.targetRole} Candidate.`),
+      document.createTextNode('.'),
     );
     head.append(h1, desc);
     root.appendChild(head);
@@ -240,7 +240,7 @@ export class PortfolioView {
       ),
       createEl('strong', '', profile.gpa),
       document.createTextNode(
-        ' and two consecutive Honorable Student of Trimester awards (Spring 2026 & Summer 2026). My primary focus is Security Operations (SOC Tier-1), Digital Forensics, and Incident Triage.',
+        ' and two consecutive Honorable Student of Trimester awards (Spring 2026 & Summer 2026).',
       ),
     );
 
@@ -349,11 +349,11 @@ export class PortfolioView {
     this.caseListEl = createEl('ol', 'bib-list');
     root.appendChild(this.caseListEl);
 
-    // Compact expandable Cisco NWC303 & NWC204 lab tracks table
+    // Compact expandable Cisco Packet Tracer security lab tracks table
     const labsBlock = createEl('div', 'al-subblock');
     labsBlock.id = 'nwc-labs-block';
     labsBlock.appendChild(
-      createEl('h3', 'al-subheading', 'cisco packet tracer security labs (nwc303 · 20+ topologies)'),
+      createEl('h3', 'al-subheading', 'cisco packet tracer security labs (20+ topologies)'),
     );
 
     const labsList = createEl('div', 'labs-accordion');
