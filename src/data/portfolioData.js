@@ -738,23 +738,6 @@ export const PORTFOLIO_DATA = Object.freeze({
         cert: null,
       }),
       Object.freeze({
-        title: 'FIA Club (FPT Information Assurance)',
-        role: 'Member · Certificate of Participation in "Amazing Search Skills" (OSINT/Search)',
-        date: 'Oct 2026',
-        url: null,
-        cert: Object.freeze({
-          id: 'fia-amazing-search-skills-2026',
-          category: 'honor',
-          badge: 'CLUB CERT',
-          title: 'FIA Amazing Search Skills — Certificate of Participation',
-          issuer: 'FIA Club · FPT University HCMC',
-          date: 'Oct 25, 2026',
-          imagePath: './assets/certs/fia-amazing-search-skills-2026.webp',
-          pdfPath: null,
-          verifyUrl: null,
-        }),
-      }),
-      Object.freeze({
         title: 'F-Code Club (FPTU HCMC)',
         role: 'Member · Security & Software Engineering Study Track',
         date: '2025 – Present',

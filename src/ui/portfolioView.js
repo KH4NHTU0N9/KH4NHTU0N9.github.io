@@ -1,7 +1,7 @@
-import { createEl, createSafeLink, isSafeExternalUrl } from '../utils/security.js?v=pf38';
-import { PORTFOLIO_DATA, getCertificateGalleryItems } from '../data/portfolioData.js?v=pf38';
-import { renderCvSheet } from './cvView.js?v=pf38';
-import { ScrollRevealEngine } from './motionEngine.js?v=pf38';
+import { createEl, createSafeLink, isSafeExternalUrl } from '../utils/security.js?v=pf39';
+import { PORTFOLIO_DATA, getCertificateGalleryItems } from '../data/portfolioData.js?v=pf39';
+import { renderCvSheet } from './cvView.js?v=pf39';
+import { ScrollRevealEngine } from './motionEngine.js?v=pf39';
 
 const CASE_CATEGORIES = [
   { id: 'all', label: 'All (6)' },
@@ -19,10 +19,10 @@ const WRITEUP_CATEGORIES = [
 ];
 
 const CERT_CATEGORIES = [
-  { id: 'all', label: 'All (10)' },
+  { id: 'all', label: 'All (9)' },
   { id: 'cisco', label: 'Cisco / Credly (3)' },
   { id: 'coursera', label: 'Coursera (4)' },
-  { id: 'honor', label: 'FPTU & Club (3)' },
+  { id: 'honor', label: 'FPTU Honors (2)' },
 ];
 
 const MILESTONES = Object.freeze([
@@ -46,7 +46,7 @@ const MILESTONES = Object.freeze([
   },
   {
     date: 'Oct 25, 2026',
-    text: 'Received FIA Club Amazing Search Skills certificate; reached 88 solved challenges across 9 paths on CyLab Security Academy.',
+    text: 'Reached 88 solved challenges (43 Easy, 44 Medium, 1 Hard) across 9 learning paths on CyLab Security Academy.',
     href: 'https://learn.cylabacademy.org/users/kh4nhtu0n9',
     linkLabel: 'CyLab ↗',
   },
@@ -265,7 +265,7 @@ export class PortfolioView {
       createSafeLink('https://www.credly.com/badges/2fd515a7-8320-4faa-aa60-c281b2bda95d', 'inline-link', 'CCNA'),
       document.createTextNode(' certifications, alongside 88 solved challenges on '),
       createSafeLink(profile.links.cylab, 'inline-link', 'CyLab Security Academy'),
-      document.createTextNode(' and active membership in FIA Club & F-Code Club.'),
+      document.createTextNode(' and active membership in F-Code Club.'),
     );
 
     const quickLinks = createEl('p', 'about-actions');
@@ -640,10 +640,10 @@ export class PortfolioView {
     credBlock.appendChild(credTable);
     root.appendChild(credBlock);
 
-    // Compact Clean Certificate Scans Gallery (10 WebP items)
+    // Compact Clean Certificate Scans Gallery (9 WebP items)
     const galleryBlock = createEl('div', 'al-subblock');
     const galleryHead = createEl('div', 'sec-bar');
-    galleryHead.appendChild(createEl('h3', 'al-subheading', 'certificate gallery (10)'));
+    galleryHead.appendChild(createEl('h3', 'al-subheading', 'certificate gallery (9)'));
     const certFilters = createEl('div', 'text-filters');
     this.certFilterButtons.clear();
     for (const cat of CERT_CATEGORIES) {

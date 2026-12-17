@@ -40,7 +40,9 @@ test('all embedded URLs, case studies, write-ups, and Coursera certs pass valida
   }
 
   const gallery = getCertificateGalleryItems(PORTFOLIO_DATA);
-  assert.equal(gallery.length, 10);
+  assert.equal(gallery.length, 9);
+  assert.equal(gallery.some((c) => /fia/i.test(c.id) || /fia/i.test(c.title)), false);
+  assert.equal(PORTFOLIO_DATA.credentials.activities.some((a) => /fia/i.test(a.title)), false);
   for (const cert of gallery) {
     assert.equal(isSafeExternalUrl(cert.imagePath, { allowRelativeAsset: true }), true, cert.id);
     assert.equal(fs.existsSync(path.join(ROOT, cert.imagePath)), true, `Missing cert image: ${cert.imagePath}`);

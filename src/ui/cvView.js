@@ -1,5 +1,5 @@
-import { createEl, createSafeLink, isSafeExternalUrl } from '../utils/security.js?v=pf38';
-import { PORTFOLIO_DATA } from '../data/portfolioData.js?v=pf38';
+import { createEl, createSafeLink, isSafeExternalUrl } from '../utils/security.js?v=pf39';
+import { PORTFOLIO_DATA } from '../data/portfolioData.js?v=pf39';
 
 /**
  * Builds the ordered list of clickable contact/profile links for the A4 CV header.
@@ -153,7 +153,7 @@ export function renderCvSheet(rootEl, data = PORTFOLIO_DATA) {
   liClub.append(
     createEl('strong', '', 'Clubs & Academic Research: '),
     document.createTextNode(
-      'Active Member of FIA Club (Amazing Search Skills Cert, Oct 2026) & F-Code Club (FPTU HCMC); Co-author, FPTU Student Scientific Research (Summer 2026, Team Ad Astra — ChatGPT in Academic Writing among Vietnamese EFL Students).',
+      'Active Member of F-Code Club (FPTU HCMC · Security & Software Engineering Study Track); Co-author, FPTU Student Scientific Research (Summer 2026, Team Ad Astra — ChatGPT in Academic Writing among Vietnamese EFL Students).',
     ),
   );
   actList.appendChild(liClub);
